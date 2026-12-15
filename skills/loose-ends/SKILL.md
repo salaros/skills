@@ -1,6 +1,6 @@
 ---
 name: loose-ends
-description: Record a loose end in TODO.md at the repo root: a question nobody has answered, an assumption taken on trust and not verified, or work knowingly left undone. Use the moment one arises mid-task, before handing work back, and when reviewing what is still open. Needs no issue tracker.
+description: "Record a loose end in TODO.md at the repo root: a question nobody has answered, an assumption taken on trust and not verified, or work knowingly left undone. Use the moment one arises mid-task, before handing work back, and when reviewing what is still open. Needs no issue tracker."
 ---
 
 # Loose ends
