@@ -1,0 +1,20 @@
+{
+  "name": "salaros",
+  "version": "2.0.0",
+  "description": "Small, self-contained skills: a TODO.md ledger for loose ends, Product Discovery Documents, and Windows workstation conventions (WSL2 Bash, Microsoft Edge).",
+  "author": {
+    "name": "Yaroslav Zhmayev"
+  },
+  "homepage": "https://github.com/salaros/skills",
+  "repository": "https://github.com/salaros/skills",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": [
+    "skills",
+    "todo",
+    "product-discovery",
+    "windows",
+    "wsl",
+    "edge"
+  ]
+}

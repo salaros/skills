@@ -1,37 +1,37 @@
 # Salaros skills
 
-A [Claude Code plugin marketplace](https://docs.claude.com/en/docs/claude-code/plugin-marketplaces) of small, self-contained skills. Each plugin lives in `plugins/<name>/` and is listed in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json).
+A single [Claude Code plugin](https://docs.claude.com/en/docs/claude-code/plugins), `salaros`, of small, self-contained skills. The plugin manifest is [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) and each skill lives in `skills/<name>/SKILL.md`. The repo also carries a one-plugin [marketplace](.claude-plugin/marketplace.json) so it can be added with `/plugin marketplace add`.
 
-## Plugins
+## Skills
 
-| Plugin | Skills | What it does |
-|--------|--------|--------------|
-| [`loose-ends`](plugins/loose-ends) | `loose-ends` | Keeps a `TODO.md` ledger at the repo root, in [todo-md](https://github.com/todo-md/todo-md) format, for open questions, unverified assumptions and deliberately deferred work. Needs no issue tracker. |
-| [`pdd`](plugins/pdd) | `pdd` | Writes a Product Discovery Document: an opportunity assessment of whether an idea is worth pursuing, ending in a `Go`, `No-go` or `Parked` verdict before any BRD is written. |
-| [`windows-workstation`](plugins/windows-workstation) | `wsl-bash`, `edge-browser` | Windows conventions: run shell work through WSL2 Bash and Linux tools rather than cmd.exe or PowerShell, and use Microsoft Edge (via the Claude extension) as the browser. |
+| Skill | What it does |
+|-------|--------------|
+| [`loose-ends`](skills/loose-ends) | Keeps a `TODO.md` ledger at the repo root, in [todo-md](https://github.com/todo-md/todo-md) format, for open questions, unverified assumptions and deliberately deferred work. Needs no issue tracker. |
+| [`pdd`](skills/pdd) | Writes a Product Discovery Document: an opportunity assessment of whether an idea is worth pursuing, ending in a `Go`, `No-go` or `Parked` verdict before any BRD is written. |
+| [`wsl-bash`](skills/wsl-bash) | Runs shell work through WSL2 Bash and Linux tools rather than cmd.exe or PowerShell. |
+| [`edge-browser`](skills/edge-browser) | Uses Microsoft Edge (via the Claude extension) as the browser. |
 
 ## Install
 
-Add the marketplace, from a local clone or from its Git URL:
+Add the marketplace, from a local clone or from its Git URL, then install the plugin:
 
 ```
 /plugin marketplace add <path-or-git-url>
-```
-
-Then install the plugins you want:
-
-```
-/plugin install loose-ends@Salaros
-/plugin install pdd@Salaros
-/plugin install windows-workstation@Salaros
+/plugin install salaros@Salaros
 ```
 
 ## Contributing
 
 - Each skill must stand on its own: never reference or defer to another skill, since the reader may not have it installed.
 - If a skill depends on a tool (an MCP server, a CLI), name the tool and say what to do when it is absent.
-- After changing a plugin or the marketplace, run:
+- Quote any frontmatter value that contains `: `.
+- After changing a skill or a manifest, run:
 
   ```
-  claude plugin validate .
+  uv run scripts/check-frontmatter.py
+  claude plugin validate . --strict
   ```
+
+## License
+
+[MIT](LICENSE)
