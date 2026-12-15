@@ -8,6 +8,7 @@
   "homepage": "https://github.com/salaros/skills",
   "repository": "https://github.com/salaros/skills",
   "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
   "keywords": [
     "skills",
     "todo",
