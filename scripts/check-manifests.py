@@ -1,0 +1,42 @@
+"""Check that every agent manifest names the same plugin at the same version.
+
+.claude-plugin/plugin.json is the source of truth. Claude Code, Copilot and Codex
+read it; Antigravity and Gemini CLI read their own manifests, which must match.
+
+Run: uv run scripts/check-manifests.py
+"""
+
+import json
+import sys
+from pathlib import Path
+
+root = Path(__file__).resolve().parent.parent
+source = ".claude-plugin/plugin.json"
+mirrors = [".antigravity-plugin/plugin.json", "gemini-extension.json"]
+
+
+def load(path):
+    return json.loads((root / path).read_text(encoding="utf-8"))
+
+
+truth = load(source)
+failures = []
+
+for path in mirrors:
+    data = load(path)
+    for key in ("name", "version"):
+        if data.get(key) != truth.get(key):
+            failures.append(f"{path}: {key} is {data.get(key)!r}, {source} has {truth.get(key)!r}")
+
+marketplace = load(".claude-plugin/marketplace.json")
+entry = marketplace["plugins"][0]
+if entry.get("name") != truth["name"]:
+    failures.append(f".claude-plugin/marketplace.json: plugin name is {entry.get('name')!r}, {source} has {truth['name']!r}")
+if "version" in entry:
+    failures.append(".claude-plugin/marketplace.json: remove `version`; it lives only in plugin.json")
+
+if failures:
+    print("\n".join(failures), file=sys.stderr)
+    sys.exit(1)
+
+print(f"All manifests agree: {truth['name']} {truth['version']}.")

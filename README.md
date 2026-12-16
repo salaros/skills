@@ -1,34 +1,85 @@
-# Salaros skills
+# Salaros AI skills
 
-A single [Claude Code plugin](https://docs.claude.com/en/docs/claude-code/plugins), `salaros`, of small, self-contained skills. The plugin manifest is [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) and each skill lives in `skills/<name>/SKILL.md`. The repo also carries a one-plugin [marketplace](.claude-plugin/marketplace.json) so it can be added with `/plugin marketplace add`.
+Small, self-contained agent skills, shipped as one plugin, `salaros-ai-skills`, that installs in Claude Code, GitHub Copilot, Codex, Antigravity and Gemini CLI.
 
 ## Skills
 
 | Skill | What it does |
 |-------|--------------|
-| [`loose-ends`](skills/loose-ends) | Keeps a `TODO.md` ledger at the repo root, in [todo-md](https://github.com/todo-md/todo-md) format, for open questions, unverified assumptions and deliberately deferred work. Needs no issue tracker. |
-| [`pdd`](skills/pdd) | Writes a Product Discovery Document: an opportunity assessment of whether an idea is worth pursuing, ending in a `Go`, `No-go` or `Parked` verdict before any BRD is written. |
-| [`wsl-bash`](skills/wsl-bash) | Runs shell work through WSL2 Bash and Linux tools rather than cmd.exe or PowerShell. |
-| [`edge-browser`](skills/edge-browser) | Uses Microsoft Edge (via the Claude extension) as the browser. |
+| [`loose-ends`](skills/loose-ends/SKILL.md) | Keeps a `TODO.md` ledger at the repo root, in [todo-md](https://github.com/todo-md/todo-md) format, for open questions, unverified assumptions and deliberately deferred work. Needs no issue tracker. |
+| [`pdd`](skills/pdd/SKILL.md) | Writes a Product Discovery Document: an opportunity assessment of whether an idea is worth pursuing, ending in a `Go`, `No-go` or `Parked` verdict before any BRD is written. |
+| [`wsl-bash`](skills/wsl-bash/SKILL.md) | Runs shell work through WSL2 Bash and Linux tools rather than cmd.exe or PowerShell. |
+| [`edge-browser`](skills/edge-browser/SKILL.md) | Uses Microsoft Edge (via the Claude extension) as the browser. |
 
 ## Install
 
-Add the marketplace, from a local clone or from its Git URL, then install the plugin:
+Pick one route per agent: installing both a plugin and skills.sh copies gives you every skill twice.
 
+**Claude Code**
+
+```bash
+claude plugin marketplace add salaros/skills
+claude plugin install salaros-ai-skills@salaros
 ```
-/plugin marketplace add <path-or-git-url>
-/plugin install salaros@Salaros
+
+**GitHub Copilot CLI**
+
+```bash
+copilot plugin marketplace add salaros/skills
+copilot plugin install salaros-ai-skills@salaros
 ```
+
+In VS Code, run **Chat: Install Plugin From Source** and enter `https://github.com/salaros/skills`.
+
+**Codex**
+
+```bash
+codex plugin marketplace add salaros/skills
+codex plugin add salaros-ai-skills@salaros
+```
+
+**Antigravity**
+
+```bash
+agy plugin install https://github.com/salaros/skills
+```
+
+**Gemini CLI**
+
+```bash
+gemini extensions install https://github.com/salaros/skills
+```
+
+**Any other agent** (editable copies, updated by hand)
+
+```bash
+npx skills@latest add salaros/skills
+```
+
+## Layout
+
+```text
+.claude-plugin/plugin.json       # source of truth: Claude Code, Copilot, Codex
+.claude-plugin/marketplace.json  # makes the repo its own marketplace
+.antigravity-plugin/plugin.json  # Antigravity
+gemini-extension.json            # Gemini CLI
+assets/icon.png                  # plugin icon
+skills/<name>/SKILL.md           # one folder per skill, one level deep
+```
+
+Skills stay one level deep under `skills/`: Antigravity and Gemini CLI do not scan nested folders.
 
 ## Contributing
 
 - Each skill must stand on its own: never reference or defer to another skill, since the reader may not have it installed.
 - If a skill depends on a tool (an MCP server, a CLI), name the tool and say what to do when it is absent.
 - Quote any frontmatter value that contains `: `.
+- Change `name` or `version` in `.claude-plugin/plugin.json` and the other manifests together.
 - After changing a skill or a manifest, run:
 
-  ```
+  ```bash
   uv run scripts/check-frontmatter.py
+  uv run scripts/check-manifests.py
   claude plugin validate . --strict
   ```
 

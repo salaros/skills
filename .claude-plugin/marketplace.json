@@ -1,12 +1,12 @@
 {
-  "name": "Salaros",
+  "name": "salaros",
   "owner": {
     "name": "Yaroslav Zhmayev"
   },
-  "description": "Small, self-contained Claude Code skills: a TODO.md ledger for loose ends, Product Discovery Documents, and Windows workstation conventions.",
+  "description": "Salaros AI skills: small, self-contained agent skills for loose ends, Product Discovery Documents and Windows workstation conventions.",
   "plugins": [
     {
-      "name": "salaros",
+      "name": "salaros-ai-skills",
       "source": "./",
       "description": "Small, self-contained skills: loose-ends, pdd, wsl-bash and edge-browser.",
       "category": "productivity"
