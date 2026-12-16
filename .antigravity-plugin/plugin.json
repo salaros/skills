@@ -3,12 +3,13 @@
   "name": "salaros-ai-skills",
   "displayName": "Salaros AI skills",
   "version": "2.2.0",
-  "description": "Small, self-contained skills: a TODO.md ledger for loose ends, Product Discovery Documents, discovery interview records and syntheses, and Windows workstation conventions (WSL2 Bash, Microsoft Edge).",
+  "description": "Small, self-contained skills: a TODO.md ledger for loose ends, Product Discovery Documents, discovery interview records and syntheses, a pull request sweep that reviews, fixes and merges open PRs, merge conflict resolution, and Windows workstation conventions (WSL2 Bash, Microsoft Edge).",
   "logo": "assets/icon.png",
   "suggestedPrompts": [
     "Record this open question in TODO.md",
     "Write a Product Discovery Document for this idea",
-    "Write up this interview transcript"
+    "Write up this interview transcript",
+    "Sweep the open pull requests"
   ],
   "author": {
     "name": "Yaroslav Zhmayev"
@@ -21,6 +22,9 @@
     "todo",
     "product-discovery",
     "interviews",
+    "pull-requests",
+    "code-review",
+    "git",
     "windows",
     "wsl",
     "edge"

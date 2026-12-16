@@ -3,12 +3,12 @@
   "owner": {
     "name": "Yaroslav Zhmayev"
   },
-  "description": "Salaros AI skills: small, self-contained agent skills for loose ends, Product Discovery Documents, discovery interviews and Windows workstation conventions.",
+  "description": "Salaros AI skills: small, self-contained agent skills for loose ends, Product Discovery Documents, discovery interviews, pull request sweeps, merge conflicts and Windows workstation conventions.",
   "plugins": [
     {
       "name": "salaros-ai-skills",
       "source": "./",
-      "description": "Small, self-contained skills: loose-ends, pdd, discovery-interviews, wsl-bash and edge-browser.",
+      "description": "Small, self-contained skills: loose-ends, pdd, discovery-interviews, pr-sweep, resolving-merge-conflicts, wsl-bash and edge-browser.",
       "category": "productivity"
     }
   ]
