@@ -63,7 +63,8 @@ npx skills@latest add salaros/skills
 .claude-plugin/marketplace.json  # makes the repo its own marketplace
 .antigravity-plugin/plugin.json  # Antigravity
 gemini-extension.json            # Gemini CLI
-assets/icon.png                  # plugin icon
+assets/icon.png                  # plugin icon, full bleed
+assets/icon-padded.png           # same icon with ~10% transparent margin, for Antigravity
 skills/<name>/SKILL.md           # one folder per skill, one level deep
 ```
 
