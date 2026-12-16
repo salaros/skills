@@ -8,6 +8,7 @@ Small, self-contained agent skills, shipped as one plugin, `salaros-ai-skills`, 
 |-------|--------------|
 | [`loose-ends`](skills/loose-ends/SKILL.md) | Keeps a `TODO.md` ledger at the repo root, in [todo-md](https://github.com/todo-md/todo-md) format, for open questions, unverified assumptions and deliberately deferred work. Needs no issue tracker. |
 | [`pdd`](skills/pdd/SKILL.md) | Writes a Product Discovery Document: an opportunity assessment of whether an idea is worth pursuing, ending in a `Go`, `No-go` or `Parked` verdict before any BRD is written. |
+| [`discovery-interviews`](skills/discovery-interviews/SKILL.md) | Records each user or stakeholder interview under `docs/research/interviews/`, then weighs several into a synthesis of themes, insights and recommendations under `docs/research/syntheses/` that a PDD can cite. |
 | [`wsl-bash`](skills/wsl-bash/SKILL.md) | Runs shell work through WSL2 Bash and Linux tools rather than cmd.exe or PowerShell. |
 | [`edge-browser`](skills/edge-browser/SKILL.md) | Uses Microsoft Edge (via the Claude extension) as the browser. |
 

@@ -1,8 +1,8 @@
 {
   "name": "salaros-ai-skills",
   "displayName": "Salaros AI skills",
-  "version": "2.1.0",
-  "description": "Small, self-contained skills: a TODO.md ledger for loose ends, Product Discovery Documents, and Windows workstation conventions (WSL2 Bash, Microsoft Edge).",
+  "version": "2.2.0",
+  "description": "Small, self-contained skills: a TODO.md ledger for loose ends, Product Discovery Documents, discovery interview records and syntheses, and Windows workstation conventions (WSL2 Bash, Microsoft Edge).",
   "author": {
     "name": "Yaroslav Zhmayev"
   },
@@ -14,6 +14,7 @@
     "skills",
     "todo",
     "product-discovery",
+    "interviews",
     "windows",
     "wsl",
     "edge"
