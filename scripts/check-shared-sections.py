@@ -24,7 +24,7 @@ failures = []
 
 for heading in SHARED:
     copies = {}
-    for path in sorted((root / "skills").glob("*/SKILL.md")):
+    for path in sorted((root / "skills").rglob("SKILL.md")):
         text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
         match = re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.S | re.M)
         if match:

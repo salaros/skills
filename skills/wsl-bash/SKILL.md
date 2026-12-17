@@ -25,6 +25,7 @@ wsl.exe -e bash -lc 'cd "$(wslpath "C:\\Users\\me\\project")" && jq ".name" pack
 - Single quotes around the whole command stop the calling shell from expanding `$(…)`, so bash expands it inside WSL. Escape a single quote inside the command as `'\''`.
 - `-d <Distro>` picks a distro; without it the default distro runs.
 - For a longer script, write it to a file and run `wsl.exe -e bash -lc 'bash "$(wslpath "C:\\path\\to\\script.sh")"'`.
+- The single-quoted form above works from Git Bash and from PowerShell 7.3 or later. cmd.exe treats single quotes as ordinary characters and Windows PowerShell 5.1 strips the inner double quotes, so from those two write the command to a script file and run it with `wsl.exe --cd "C:\path\to" -e bash -l script.sh`: `--cd` takes the Windows path itself, and nothing inside needs quoting.
 - From Git Bash, prefix the call with `MSYS_NO_PATHCONV=1`. Without it, MSYS rewrites any argument that looks like a Unix path into a Windows path before `wsl.exe` sees it.
 
 ## Paths

@@ -11,7 +11,7 @@ When there is no such Edge, this skill does not apply: use whatever browser the 
 
 ## Is there such an Edge?
 
-Before the first browser action in a session (opening a link, navigating, reading tabs), call `mcp__claude-in-chrome__list_connected_browsers`. The skill applies when one of the connected browsers is Edge. When the extension's tools are not in the session, or no connected browser is Edge, stop here.
+Before the first browser action in a session (opening a link, navigating, reading tabs), call `mcp__claude-in-chrome__list_connected_browsers`. The skill applies when one of the connected browsers is Edge, as its name or details say. When the list does not say which browser each entry is, ask the user once whether the extension they use runs in Edge. When the extension's tools are not in the session, or no connected browser is Edge, stop here.
 
 ## Pin the session to the Edge on this computer
 

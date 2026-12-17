@@ -42,10 +42,10 @@ On a yes, add only `Bash(gh pr merge:*)` to the chosen file's `permissions.allow
       Done when `gh pr view <n>` reports it merged.
    8. **Clean up** the merged branch.
       - **On GitHub.** If the repository deletes head branches on merge (`gh repo view --json deleteBranchOnMerge`), GitHub has already removed it and retargeted the pull requests based on it. Otherwise retarget each open pull request whose base is this branch onto this one's base first (`gh pr edit <m> --base <base>`), because deleting a branch closes the pull requests based on it, then delete it: `git push origin --delete <head>`.
-      - **Locally**, delete it with `git branch -d <head>`, switching this worktree to the base first if it has the branch checked out. Leave it when another worktree has it checked out: whoever works there still needs it. After a squash or rebase merge `-d` refuses, since the commits were rewritten; once `gh pr view <n>` confirms the merge, use `-D`.
+      - **Locally**, run `git fetch --prune` so the base includes the merge. If this worktree has the branch checked out, move off it with `git switch --detach origin/<base>`: a plain `git switch <base>` fails when another worktree, often the main checkout, holds the base. Then delete it with `git branch -d <head>`. Leave it when another worktree has it checked out: whoever works there still needs it. After a squash or rebase merge `-d` refuses, since the commits were rewritten; once `gh pr view <n>` confirms the merge, use `-D`.
 
       Done when the branch is gone on GitHub, and locally wherever no worktree holds it.
-4. **Verify** the base branch once everything is merged: fetch it, check it out, run the suite, and return to the branch you started on. A failure here is reported, not fixed quietly. Done when the suite has passed on the merged base, or its failure is in the report.
+4. **Verify** the base branch once everything is merged: fetch it, check it out as `git switch --detach origin/<base>` (another worktree may hold the base branch itself), run the suite, and return to the branch you started on. A failure here is reported, not fixed quietly. Done when the suite has passed on the merged base, or its failure is in the report.
 5. **Report**: per pull request, whether it was merged (and by which method), skipped or stopped, which branches were deleted, the findings and comments with what was done about each, and the result on the base branch. Done when the user can see every pull request's outcome and every comment's fate without asking.
 
 ## The two review axes
