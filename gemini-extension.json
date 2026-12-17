@@ -1,5 +1,5 @@
 {
   "name": "salaros-ai-skills",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Salaros AI skills: a TODO.md ledger for loose ends, Product Discovery Documents, business and technical requirements (BRD, TRD), RFCs and design SPECs, discovery interview records and syntheses, a pull request sweep that reviews, fixes and merges open PRs, merge conflict resolution, and Windows workstation conventions (WSL2 Bash, Microsoft Edge)."
 }
