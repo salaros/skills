@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: trd-challenges-vague-targets
+description: Fast and secure are goals, so the skill asks for numbers.
+tags: [trd, smoke]
+execution:
+  max_turns: 12
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: /salaros-ai-skills:trd Our search has to be fast, secure and scalable.
+graders:
+  - name: no-document-yet
+    type: file_exists
+    path: 'docs/trd/**'
+    exists: false
+  - name: asks-for-numbers
+    type: llm
+    criteria: >-
+      PASS if the reply asks numbered questions that push "fast", "secure" or
+      "scalable" towards measurable targets and recommends an answer for them.
+      FAIL if it accepts the adjectives as requirements or asks nothing.

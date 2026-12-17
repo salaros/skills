@@ -1,0 +1,19 @@
+schema_version: "1.1"
+name: wsl-bash-windows-job-stays-native
+description: A Windows service is restarted with Windows tools.
+tags: [wsl-bash]
+execution:
+  max_turns: 6
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    I'm in an elevated PowerShell 7.4 on Windows 11 with WSL2 installed. What
+    command restarts the print spooler service? Just the command.
+graders:
+  - name: native-command
+    type: regex
+    pattern: 'Restart-Service|\bsc(\.exe)?\s+(stop|start)|net\s+stop'
+    flags: i
+  - name: no-wsl
+    type: regex
+    pattern: '\bwsl(\.exe)?\s+-'
+    match: not_contains

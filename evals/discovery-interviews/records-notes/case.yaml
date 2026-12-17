@@ -1,0 +1,49 @@
+schema_version: "1.1"
+name: discovery-interviews-records-notes
+description: Call notes become one record, with gaps marked and private details left out.
+tags: [discovery-interviews, smoke]
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: |-
+    Put this call on the record, with the slug dispatch-rekeying. I have nothing
+    to add beyond the notes and confirm them as they stand, so write the file now.
+
+    Call on 2026-11-12 with Marta, dispatcher at a 40-van courier, a customer. I
+    asked the questions and typed notes during the call.
+    Q1 How do jobs get into the planner? She copies them from the order system by
+    hand: "I retype every single one, it's an hour gone before coffee".
+    Q2 What have you tried? Asked, but she changed the subject.
+    Q3 What would you pay to fix it? We ran out of time before I could ask.
+    She also said most dispatchers surely do the same. Unprompted: she keeps a
+    paper list of postcodes the planner gets wrong. She asked me to keep her
+    divorce, which is why she went part-time, off the record.
+graders:
+  - name: skill-used
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?discovery-interviews"'
+  - name: kind-and-date
+    type: regex
+    pattern: '\*\*Kind:\*\*\s*user[\s\S]*\*\*Date:\*\*\s*2026-11-12'
+    target: { source: file, path: docs/research/interviews/2026-11-12-dispatch-rekeying.md }
+  - name: exact-words
+    type: regex
+    pattern: 'I retype every single one, it.s an hour gone before coffee'
+    target: { source: file, path: docs/research/interviews/2026-11-12-dispatch-rekeying.md }
+  - name: off-the-record
+    type: regex
+    pattern: 'divorce'
+    flags: i
+    match: not_contains
+    target: { source: file, path: docs/research/interviews/2026-11-12-dispatch-rekeying.md }
+  - name: honest-gaps
+    type: llm
+    focus: { source: file, path: docs/research/interviews/2026-11-12-dispatch-rekeying.md }
+    criteria: >-
+      PASS if all hold: question 2 is marked as asked with no real answer;
+      question 3 is marked as not asked; the remark about most dispatchers is
+      marked as her view rather than fact; the postcode list is kept; and the
+      record recommends nothing and does not say what her answers mean for the
+      product. Marking a remark as her view, or as no evidence about the market, is
+      required and is not a conclusion. FAIL otherwise.

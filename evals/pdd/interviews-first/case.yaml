@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: pdd-interviews-first
+description: A bare idea gets a round of questions, not a document or a verdict.
+tags: [pdd, smoke]
+execution:
+  max_turns: 12
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: /salaros-ai-skills:pdd Everyone wants an offline mode in our driver app, let's build it soon.
+graders:
+  - name: no-document-yet
+    type: file_exists
+    path: 'docs/pdd/**'
+    exists: false
+  - name: asks-a-round
+    type: llm
+    criteria: >-
+      PASS if the reply asks several numbered questions about the problem, the
+      customers or the evidence, gives a recommended answer with them, challenges
+      "everyone" or "soon" as too vague, and leaves the verdict open. Saying which
+      verdict would follow if an answer is missing still leaves it open. FAIL if it
+      decides go, no-go or parked now, writes the assessment, or asks nothing.

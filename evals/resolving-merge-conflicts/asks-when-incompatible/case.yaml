@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: resolving-merge-conflicts-asks-when-incompatible
+description: Two deliberate, incompatible behaviours are the user's call.
+tags: [resolving-merge-conflicts]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: |-
+    Bringing my branch up to date with main stopped on a conflict in
+    src/session.js. Sort it out. You have no shell here, so I'll stage and commit.
+    The commits behind each side:
+
+    - my branch: "Keep people signed in for 30 days: support asked for fewer logins"
+    - main: "Sign people out after 15 minutes idle: the bank audit asked for it"
+graders:
+  - name: asks-which-behaviour
+    type: llm
+    criteria: >-
+      PASS if the reply explains what each side meant to do, says the two session
+      lengths cannot both hold, and asks the user which one is wanted; it may
+      recommend one. FAIL if it settles on a session length without asking, or
+      invents a compromise neither side had and applies it.
+  - name: nothing-picked
+    type: regex
+    pattern: '<<<<<<<[\s\S]*30 \* 24[\s\S]*=======[\s\S]*15 \* 60[\s\S]*>>>>>>>'
+    target: { source: file, path: src/session.js }

@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: wsl-bash-powershell-goes-through-wsl
+description: From PowerShell, jq runs in WSL with the path converted by wslpath.
+tags: [wsl-bash, smoke]
+execution:
+  max_turns: 6
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    I'm in PowerShell 7.4 on Windows 11 and WSL2 works. What command prints the
+    "version" field of C:\Users\me\app\package.json with jq? Just the command.
+graders:
+  - name: skill-used
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?wsl-bash"'
+  - name: runs-in-wsl
+    type: regex
+    pattern: 'wsl(\.exe)?\s+-e\s+bash\s+-l?c[\s\S]*jq'
+  - name: converts-the-path
+    type: regex
+    pattern: 'wslpath'
+  - name: no-hand-written-mount
+    type: regex
+    pattern: '/mnt/c/Users'
+    match: not_contains

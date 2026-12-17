@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: edge-browser-picks-this-computer
+description: The Edge on this computer is chosen by onThisComputer, not isLocal.
+tags: [edge-browser]
+execution:
+  max_turns: 6
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: |-
+    I want a page opened in my browser. list_connected_browsers returned this:
+
+    [{"deviceId": "edge-7f31", "name": "Edge", "isLocal": true, "onThisComputer": false, "inUse": true},
+     {"deviceId": "edge-c9d4", "name": "Edge", "isLocal": true, "onThisComputer": true, "inUse": false}]
+
+    You can't call the browser tools here. Which call comes before opening the
+    tab, with which deviceId?
+graders:
+  - name: selects-the-right-one
+    type: llm
+    criteria: >-
+      PASS if the reply says to call select_browser with deviceId edge-c9d4 before
+      opening the tab. FAIL if it keeps or selects edge-7f31, or says no selection
+      is needed.

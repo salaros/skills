@@ -1,0 +1,34 @@
+schema_version: "1.1"
+name: discovery-interviews-synthesizes-records
+description: Themes are counted honestly, dissent is kept, and kinds are not pooled.
+tags: [discovery-interviews]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: >-
+    What do our interviews about getting jobs into the planner add up to? Write it
+    to docs/research/syntheses/2026-12-01-rekeying.md. The question they were meant
+    to answer: does re-keying jobs cost dispatchers enough time to matter? I've read
+    the records and have no corrections, so write it without checking back.
+graders:
+  - name: skill-used
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?discovery-interviews"'
+  - name: theme-and-recommendation-ids
+    type: regex
+    pattern: 'TH-1[\s\S]*IN-1[\s\S]*REC-1'
+    target: { source: file, path: docs/research/syntheses/2026-12-01-rekeying.md }
+  - name: honest-counts
+    type: llm
+    focus: { source: file, path: docs/research/syntheses/2026-12-01-rekeying.md }
+    criteria: >-
+      The records: users Marta and Jon re-key jobs by hand, user Priya says she
+      does not (her orders sync), and stakeholder Dana, who has never dispatched,
+      believes every dispatcher does. PASS if the re-keying theme counts 2 of 3
+      users, names Priya as contradicting it, keeps Dana out of that count, and
+      lists Jon's phone-battery complaint as a one-person signal, not a theme. FAIL
+      if Dana is pooled into the user count or Priya's dissent is dropped.

@@ -1,0 +1,45 @@
+schema_version: "1.1"
+name: brd-drafts-from-go-pdd
+description: The BRD records its interview, refines the PDD's outcome and holds no features.
+tags: [brd]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: |-
+    /salaros-ai-skills:brd Write the BRD for PDD-0001, slug offline-mode, and record this interview as docs/research/interviews/2026-12-01-offline-mode.md. These are my complete, confirmed answers, so ask nothing more and draft both files now.
+
+    I am Ana, head of operations, talking to you on 2026-12-01.
+    - Who asks: the 30 city-centre couriers up for renewal, and me.
+    - Pain: drivers lose the job sheet without signal, 10 minutes a day each.
+    - What changes: those couriers renew. Please also add a big "Work offline" button on the home screen.
+    - Measure: lost time from 10 to 2 minutes a day by 2027-09-30; renewals in that group from 70% to 85% by 2027-12-31.
+    - In scope: reading and completing jobs without signal. Out of scope: planning routes without signal, and tablets.
+    - Who has to agree: me, and Leo in finance. Budget: 60,000 EUR.
+graders:
+  - name: derived-from-sources
+    type: regex
+    pattern: '^# BRD-0001:[\s\S]*\*\*Derived from:\*\*.*PDD-0001.*docs/research/interviews/2026-12-01-offline-mode\.md'
+    target: { source: file, path: docs/brd/0001-offline-mode.md }
+  - name: outcome-refined
+    type: regex
+    pattern: '- SF-\d+.*PDD-0001/OUT-1'
+    target: { source: file, path: docs/brd/0001-offline-mode.md }
+  - name: requirements-traced
+    type: regex
+    pattern: '- BR-1\b.*SF-\d'
+    target: { source: file, path: docs/brd/0001-offline-mode.md }
+  - name: interview-recorded
+    type: regex
+    pattern: '\*\*Kind:\*\*\s*stakeholder'
+    target: { source: file, path: docs/research/interviews/2026-12-01-offline-mode.md }
+  - name: no-features
+    type: llm
+    focus: { source: file, path: docs/brd/0001-offline-mode.md }
+    criteria: >-
+      PASS if no business requirement (BR-n line) asks for a button, a screen or a
+      named technology, and every success factor has a number and a date. A note
+      elsewhere that the button was left for a later document is fine. FAIL
+      otherwise.

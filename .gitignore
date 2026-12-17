@@ -1,2 +1,5 @@
 .claude/*
 !.claude/CLAUDE.md
+
+# claude plugin eval output
+evals/results/

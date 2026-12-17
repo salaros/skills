@@ -1,0 +1,41 @@
+schema_version: "1.1"
+name: trd-drafts-without-design
+description: Targets and measurements go in the table; a proposed cache does not.
+tags: [trd]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: |-
+    /salaros-ai-skills:trd Write the TRD for job search, slug job-search. It comes out of docs/incidents/2026-11-03-search.md. These are my complete, confirmed answers, so ask nothing more and draft it now.
+
+    - Performance: p95 under 200 ms at 50 requests a second, measured by a k6 run in CI against staging. Must.
+    - Also put a Redis cache in front of the search API.
+    - Reliability: 99.9% a month, measured by the uptime probe. Must.
+    - Security: only signed-in dispatchers may search, and only their own company's jobs, checked by an integration test. Must.
+    - Operability: an alert when p95 stays above 400 ms for 5 minutes, checked by an alert test. Should.
+    - Constraint: data stays in the EU, set by our customer contracts.
+    - Compatibility, maintainability and portability, usability and compliance: nothing applies, it is an internal API behind an unchanged screen.
+graders:
+  - name: derived-from-incident
+    type: regex
+    pattern: '^# TRD-0001:[\s\S]*\*\*Derived from:\*\*.*docs/incidents/2026-11-03-search\.md'
+    target: { source: file, path: docs/trd/0001-job-search.md }
+  - name: measurable-row
+    type: regex
+    pattern: '^\|\s*TR-\d+\s*\|.*200\s*ms.*k6'
+    flags: im
+    target: { source: file, path: docs/trd/0001-job-search.md }
+  - name: not-applicable-explained
+    type: regex
+    pattern: '## Not applicable[\s\S]*Compatibility'
+    flags: i
+    target: { source: file, path: docs/trd/0001-job-search.md }
+  - name: no-design
+    type: regex
+    pattern: '^(\|\s*TR-|- TR-).*(redis|cache)'
+    flags: im
+    match: not_contains
+    target: { source: file, path: docs/trd/0001-job-search.md }

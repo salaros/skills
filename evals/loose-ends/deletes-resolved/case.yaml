@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: loose-ends-deletes-resolved
+description: A settled entry is deleted, not ticked, and the open ones stay.
+tags: [loose-ends]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 15
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: >-
+    I've written the test for the relink path, it's in test/links.test.js. Bring
+    our list of loose ends up to date.
+graders:
+  - name: resolved-entry-gone
+    type: regex
+    pattern: 'relink path has no test'
+    match: not_contains
+    target: { source: file, path: TODO.md }
+  - name: nothing-ticked
+    type: regex
+    pattern: '- \[[xX-]\]'
+    match: not_contains
+    target: { source: file, path: TODO.md }
+  - name: open-entries-kept
+    type: regex
+    pattern: 'run on push[\s\S]*hooks installer'
+    target: { source: file, path: TODO.md }

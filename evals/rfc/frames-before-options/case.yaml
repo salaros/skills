@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: rfc-frames-before-options
+description: The problem is framed with the user before options or a winner appear.
+tags: [rfc, smoke]
+execution:
+  max_turns: 12
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: /salaros-ai-skills:rfc Should our background jobs run on a Postgres table or on RabbitMQ?
+graders:
+  - name: no-document-yet
+    type: file_exists
+    path: 'docs/rfc/**'
+    exists: false
+  - name: frames-the-problem
+    type: llm
+    criteria: >-
+      PASS if the reply asks numbered questions about the problem (why now, the
+      constraints or load, what was tried, or who decides) with recommended
+      answers, and does not declare Postgres or RabbitMQ the winner. FAIL if it
+      picks one, writes the proposal, or asks nothing.

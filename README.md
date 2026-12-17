@@ -73,6 +73,7 @@ gemini-extension.json            # Gemini CLI
 assets/icon.png                  # plugin icon, full bleed
 assets/icon-padded.png           # same icon with ~10% transparent margin, for Antigravity
 skills/<name>/SKILL.md           # one folder per skill, one level deep
+evals/<skill>/<case>/case.yaml   # tests: what each skill must do with a given prompt
 ```
 
 Skills stay one level deep under `skills/`: Antigravity and Gemini CLI do not scan nested folders.
@@ -89,8 +90,26 @@ Skills stay one level deep under `skills/`: Antigravity and Gemini CLI do not sc
   uv run scripts/check-frontmatter.py
   uv run scripts/check-manifests.py
   uv run scripts/check-shared-sections.py
+  uv run scripts/check-evals.py
   claude plugin validate . --strict
   ```
+
+## Testing
+
+The cases in `evals/` run a real Claude session against each skill and grade what it did. They need a signed-in Claude Code (`claude auth login`) and count towards your usage, so CI only checks that the suite is complete (`check-evals.py`).
+
+One case per skill, one run each:
+
+```bash
+claude plugin eval . --tag smoke --runs 1 --ablation none --scaffold --allow-tools Write Edit --no-publish
+```
+
+- `--tag <skill>` runs one skill's cases; leave `--tag` out for all of them.
+- Leave out `--runs 1` for three runs per case, which shows how steady a result is.
+- Leave out `--ablation none` to run each case without the plugin too, which shows what the skill adds.
+- `--scaffold` runs the cases' `fixture.sh` scripts, and `--allow-tools Write Edit` lets Claude write files in the throwaway workspace. Without either, most cases fail.
+
+Results land in `evals/results/`, which git ignores.
 
 ## License
 
