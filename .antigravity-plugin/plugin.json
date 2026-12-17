@@ -8,9 +8,7 @@
   "suggestedPrompts": [
     "Record this open question in TODO.md",
     "Write a Product Discovery Document for this idea",
-    "Write up this interview transcript",
-    "Sweep the open pull requests",
-    "Write an RFC comparing our options"
+    "Sweep the open pull requests"
   ],
   "author": {
     "name": "Yaroslav Zhmayev"

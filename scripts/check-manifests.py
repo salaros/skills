@@ -1,7 +1,8 @@
 """Check that every agent manifest names the same plugin at the same version.
 
-.claude-plugin/plugin.json is the source of truth. Claude Code, Copilot and Codex
-read it; Antigravity and Gemini CLI read their own manifests, which must match.
+.claude-plugin/plugin.json is the source of truth. Claude Code and Copilot read it;
+OpenAI (Codex, ChatGPT), Antigravity and Gemini CLI read their own manifests, which
+must match.
 
 Run: uv run scripts/check-manifests.py
 """
@@ -12,7 +13,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 source = ".claude-plugin/plugin.json"
-mirrors = [".antigravity-plugin/plugin.json", "gemini-extension.json"]
+mirrors = [".codex-plugin/plugin.json", ".antigravity-plugin/plugin.json", "gemini-extension.json"]
 
 
 def load(path):

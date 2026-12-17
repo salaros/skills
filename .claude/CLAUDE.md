@@ -4,10 +4,12 @@ This repo is one plugin, `salaros-ai-skills` (display name "Salaros AI skills").
 
 ## Manifests
 
-- `.claude-plugin/plugin.json` is the source of truth. Claude Code, GitHub Copilot and Codex read it.
+- `.claude-plugin/plugin.json` is the source of truth. Claude Code and GitHub Copilot read it.
 - `.claude-plugin/marketplace.json` lists that one plugin (source `./`) so the repo is its own marketplace. Never add a `version` to its entry, where it would drift.
-- `.antigravity-plugin/plugin.json` (Antigravity) and `gemini-extension.json` (Gemini CLI) mirror its `name` and `version`. Change all three together.
-- Never add a root `plugin.json`: Copilot, Codex and Antigravity all read one, and it would shadow the manifests above.
+- `.codex-plugin/plugin.json` (OpenAI: Codex and ChatGPT), `.antigravity-plugin/plugin.json` (Antigravity) and `gemini-extension.json` (Gemini CLI) mirror its `name` and `version`. Change all four together.
+- OpenAI's plugin upload requires `.codex-plugin/plugin.json`: do not rely on it reading the Claude manifest. `interface.displayName` and `interface.shortDescription` are limited to 30 characters, `interface.defaultPrompt` to three prompts (so is Antigravity's `suggestedPrompts`).
+- Never add a root `plugin.json`: Copilot, Codex and Antigravity all read one, and it would shadow the manifests above. `scripts/build-plugins.py` generates one inside the Grok and Hermes packages only.
+- `scripts/build-plugins.py` writes a folder and a ZIP per platform to `dist/` (ignored by git). To add a platform, add a line to its `PLATFORMS` and a row to the README table.
 
 ## Writing skills
 
@@ -15,11 +17,12 @@ This repo is one plugin, `salaros-ai-skills` (display name "Salaros AI skills").
 - If a skill depends on a tool (an MCP server, a CLI), name the tool and say what to do when it is absent.
 - Frontmatter `name` must match the skill's folder. Quote a frontmatter value that contains `: ` or starts with a YAML indicator character: Claude Code tolerates it unquoted; stricter installers skip the skill.
 - A section several skills share word for word (`## Interviewing` in the document skills) is copied, not referenced, so edit every copy together. `scripts/check-shared-sections.py` lists the shared headings and fails on drift.
-- After changing a skill or a manifest, run all five (CI runs the first four):
+- After changing a skill or a manifest, run all six (CI runs all but the last):
   - `uv run scripts/check-frontmatter.py`
   - `uv run scripts/check-manifests.py`
   - `uv run scripts/check-shared-sections.py`
   - `uv run scripts/check-evals.py`
+  - `uv run scripts/build-plugins.py`
   - `claude plugin validate . --strict`
 
 ## Testing skills
