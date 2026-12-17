@@ -1,17 +1,42 @@
 ---
 name: pr-sweep
 description: Take the open pull requests through to merged -- review each on two axes, fix what the review finds and what reviewers left unresolved, bring it up to date with its base, and merge it once its checks pass. Use whenever the user talks about reviewing, fixing, merging or sweeping pull requests, or right after opening a pull request.
+argument-hint: "[review|fix|merge|land] [all|<number>...] [--method merge|squash|rebase] [--keep-branch]"
 ---
 
 # PR sweep
 
 Takes each open pull request from "opened" to "merged": reviewed, fixed, up to date with its base branch and green. It merges on the user's behalf, so it merges only what the user agreed to sweep and stops at anything it cannot fix without guessing.
 
-**Asking first.** A sweep merges on the user's behalf, so it starts only on their yes. When their own words already say what to sweep, those words are the yes, and asking again only slows them down: "merge the PR" (the one this session is working on), "merge #12", "review and merge everything open". Sweep exactly that. A request to review or fix without merging is that much of the sweep: stop before the merge and report.
+**Asking first.** A sweep merges on the user's behalf, so it starts only on their yes. When their own words already say what to sweep, those words are the yes, and asking again only slows them down: "merge the PR" (the one this session is working on), "merge #12", "review and merge everything open". Sweep exactly that. A request to review or fix without merging is that much of the sweep: stop before the merge and report. Arguments typed after the skill's command settle the scope the same way (see Arguments).
 
 Ask only when the scope is unclear: the user mentions pull requests without saying which ones or whether to merge them, or you have just opened a pull request yourself and nobody has asked for a merge. Then list the open pull requests (step 1's command) and offer "all of them" first, then each one on its own, then "not now". A "not now" holds for the session. Ask through the harness's question tool; if there is none, ask in plain text and wait for the answer.
 
 Works through the GitHub CLI, `gh`. A repository hosted elsewhere, or a `gh` that is missing or not signed in (`gh auth status`), gets a sentence saying so and no sweep.
+
+## Arguments
+
+Arguments come after the skill's command, in any order: `/salaros-ai-skills:pr-sweep fix 12 14`. Claude Code appends them to this text as an `ARGUMENTS:` line; other harnesses pass on whatever follows the command. With none, the user's own words decide, as in Asking first.
+
+| Argument | Values | Default | Effect |
+| --- | --- | --- | --- |
+| mode | `review`, `fix`, `merge`, `land` | `merge` | How far each pull request goes (below). |
+| pull requests | `all`, or numbers (`12` or `#12`) | the one the user named, else ask | Which open pull requests to sweep. |
+| `--method` | `merge`, `squash`, `rebase` | the repository's (step 3.7) | The merge method, if the repository allows it. |
+| `--keep-branch` | none | off | Skip Clean up (step 3.8). |
+
+- `review`: steps 1 to 3.4 and the report. Nothing is committed, pushed or merged.
+- `fix`: through step 3.6. Fixes are pushed and checks waited for, but nothing is merged.
+- `merge`: the whole sweep.
+- `land`: for a pull request already reviewed. Skip steps 3.2 to 3.5, wait for the checks on its current head, merge at that head and clean up. Its current head is what gets merged, so use `merge` when anything on it has not been reviewed.
+
+**Validate before doing anything.** Read every argument first. Stop, and do nothing else, when one is not in the table, two modes are given, a number is not an open pull request in this repository, `--method` has no value or an unknown one, `--method` names a method the repository does not allow, or `--method` or `--keep-branch` comes with `review` or `fix`, which merge nothing. Reply with the argument at fault, what was expected and this usage line:
+
+```text
+pr-sweep [review|fix|merge|land] [all|<number>...] [--method merge|squash|rebase] [--keep-branch]
+```
+
+Never guess what a typo meant: a sweep that merges is not the place for a best guess. Valid arguments are the user's yes for exactly what they name, so ask nothing further about scope.
 
 ## Permission to merge
 
@@ -24,6 +49,8 @@ A harness may refuse `gh pr merge` from an agent: Claude Code's auto mode does u
 On a yes, add only `Bash(gh pr merge:*)` to the chosen file's `permissions.allow`, keeping what the list already holds. Claude Code asks the user before any write to those files, so expect that prompt. Allow nothing wider: `git push` and the read-only `gh` calls already run, and a blanket `Bash(gh:*)` would also let an agent close issues or edit repository settings. Another harness with its own permission file gets the equivalent single rule on the same choice; one without, and a user who answers "no", get the stop at each merge.
 
 ## Steps
+
+The mode (see Arguments) says which of these steps run; without one, all of them do.
 
 1. **List** the pull requests the user chose: `gh pr list --state open --json number,title,headRefName,baseRefName,isDraft,isCrossRepository,mergeable,author`. Leave out drafts, which their author has said are not ready, and pull requests from forks, which this clone cannot push to. Name each one you skip and why. Done when every chosen pull request is on the list or has been named as skipped.
 2. **Order** them so that each merge leaves the others as they were: those with no shared files first, and a pull request based on another's branch after its base. Two pull requests making the same change (a bot's dependency bump beside a hand-written one, two fixes for one bug) are **duplicates**: compare what each changes, ask the user which supersedes the other, and close the superseded one only on their answer. Done when the order is written down and every duplicate has the user's answer.

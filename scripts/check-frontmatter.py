@@ -55,6 +55,9 @@ for path in skill_files:
     for key in ("disable-model-invocation", "user-invocable"):
         if key in data and not isinstance(data[key], bool):
             failures.append(f"{where}: `{key}` must be true or false, not {data[key]!r}")
+    # Unquoted, a hint like [review|fix] parses as a YAML list, not the text shown.
+    if "argument-hint" in data and not isinstance(data["argument-hint"], str):
+        failures.append(f"{where}: `argument-hint` must be a quoted string, not {data['argument-hint']!r}")
 
 if failures:
     print("\n".join(failures), file=sys.stderr)
