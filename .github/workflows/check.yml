@@ -18,3 +18,4 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv run scripts/check-frontmatter.py
       - run: uv run scripts/check-manifests.py
+      - run: uv run scripts/check-shared-sections.py

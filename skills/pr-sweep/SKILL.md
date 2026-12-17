@@ -1,15 +1,15 @@
 ---
 name: pr-sweep
-description: Take the open pull requests through to merged -- review each on two axes, fix what the review finds and what reviewers left unresolved, bring it up to date with its base, and merge it once its checks pass. Use when the user asks to review, fix and merge the open PRs, or right after opening a pull request.
+description: Take the open pull requests through to merged -- review each on two axes, fix what the review finds and what reviewers left unresolved, bring it up to date with its base, and merge it once its checks pass. Use whenever the user talks about reviewing, fixing, merging or sweeping pull requests, or right after opening a pull request.
 ---
 
 # PR sweep
 
 Takes each open pull request from "opened" to "merged": reviewed, fixed, up to date with its base branch and green. It merges on the user's behalf, so it merges only what the user agreed to sweep and stops at anything it cannot fix without guessing.
 
-**Asking first.** List the open pull requests (step 1's command) and ask the user whether to sweep them: "all of them" first, then each one on its own, then "not now". Ask when the user brings up open pull requests, and once right after you open a pull request yourself. A "not now" holds for the session. A sweep starts on a yes and on nothing else.
+**Asking first.** A sweep merges on the user's behalf, so it starts only on their yes. When their own words already say what to sweep, those words are the yes, and asking again only slows them down: "merge the PR" (the one this session is working on), "merge #12", "review and merge everything open". Sweep exactly that. A request to review or fix without merging is that much of the sweep: stop before the merge and report.
 
-Ask through the harness's question tool. If there is none, ask in plain text and wait for the answer.
+Ask only when the scope is unclear: the user mentions pull requests without saying which ones or whether to merge them, or you have just opened a pull request yourself and nobody has asked for a merge. Then list the open pull requests (step 1's command) and offer "all of them" first, then each one on its own, then "not now". A "not now" holds for the session. Ask through the harness's question tool; if there is none, ask in plain text and wait for the answer.
 
 Works through the GitHub CLI, `gh`. A repository hosted elsewhere, or a `gh` that is missing or not signed in (`gh auth status`), gets a sentence saying so and no sweep.
 
@@ -32,11 +32,21 @@ On a yes, add only `Bash(gh pr merge:*)` to the chosen file's `permissions.allow
    2. **Update** it from its base: merge `origin/<base>` in and run the suite. A pushed branch is merged into, never rebased, so its history stays as reviewers saw it. Resolve each conflict from why each side made its change: read the commit messages and the pull requests or issues behind both sides, keep both intents where they are compatible, and where they are not, ask the user which behaviour is wanted rather than pick. Then run the repo's checks and finish the merge. Done when the branch merges cleanly and the suite passes.
    3. **Review** the diff against `origin/<base>` (`git diff origin/<base>...HEAD`) on the two axes below, and report each axis on its own. Review critically: look for a finding before you conclude there is none. Done when both axes have reported.
    4. **Read** what reviewers left: `gh pr view <n> --comments` and the unresolved review threads (`gh api repos/{owner}/{repo}/pulls/<n>/comments`). Done when every unresolved comment is listed with the change it asks for.
-   5. **Fix** every finding and every comment you agree with. A comment you disagree with goes in the report with your reason, for the user to answer; a reply posted in their name is theirs to send. Commit in the repo's own message convention (read it from `git log` and any `CONTRIBUTING` file), never with `--no-verify`, and push. Done when the suite passes and each comment has either a fix or a reason in the report.
-   6. **Wait** for the pull request's checks: `gh pr checks <n>`, run again a minute or two apart, for up to fifteen minutes; a `--watch` would block the session. A failure the fixes caused is fixed. A failure they did not cause, a check that needs a person's approval, or the fifteen minutes running out stops this pull request, and the sweep goes on to the next. Done when every check has passed, or the pull request is marked as stopped with the reason.
-   7. **Merge** with `gh pr merge <n> --merge`, keeping the branch's commits as they are. Branch protection that blocks the merge is a stop, answered by the user, so `--admin` stays out. Done when `gh pr view <n>` reports it merged.
+   5. **Fix** every finding and every comment you agree with. A comment you disagree with goes in the report with your reason, for the user to answer; a reply posted in their name is theirs to send. Commit in the repo's own message convention (read it from `git log` and any `CONTRIBUTING` file), never with `--no-verify`, and push. Note the head commit you reviewed and pushed (`git rev-parse HEAD`): it is the only commit the merge may take. Done when the suite passes and each comment has either a fix or a reason in the report.
+   6. **Wait** for the checks on that commit: `gh pr checks <n>`, run again a minute or two apart, for up to fifteen minutes; a `--watch` would block the session. A failure the fixes caused is fixed. A failure they did not cause, a check that needs a person's approval, or the fifteen minutes running out stops this pull request, and the sweep goes on to the next. Done when every check has passed, or the pull request is marked as stopped with the reason.
+   7. **Merge** on GitHub: `gh pr merge <n> --<method> --match-head-commit <sha>`, with `<sha>` the head you reviewed. GitHub then merges under the repository's own rules, so local git settings play no part.
+      - **Method.** `gh repo view --json mergeCommitAllowed,squashMergeAllowed,rebaseMergeAllowed,viewerDefaultMergeMethod` says what the repository allows. Use its default when that is allowed, the only allowed method when there is one, and otherwise the history the base already has (merge commits in `git log --merges origin/<base>`, or none); ask the user when that does not settle it. GitHub has no fast-forward merge: `--rebase` is the nearest, a linear history with new commit IDs.
+      - **Nothing unreviewed.** `--match-head-commit` refuses the merge if anyone pushed after your review. Then go back to Review (step 3.3) for the new commits rather than merge them unread.
+      - Branch protection that blocks the merge is a stop, answered by the user, so `--admin` stays out.
+
+      Done when `gh pr view <n>` reports it merged.
+   8. **Clean up** the merged branch.
+      - **On GitHub.** If the repository deletes head branches on merge (`gh repo view --json deleteBranchOnMerge`), GitHub has already removed it and retargeted the pull requests based on it. Otherwise retarget each open pull request whose base is this branch onto this one's base first (`gh pr edit <m> --base <base>`), because deleting a branch closes the pull requests based on it, then delete it: `git push origin --delete <head>`.
+      - **Locally**, delete it with `git branch -d <head>`, switching this worktree to the base first if it has the branch checked out. Leave it when another worktree has it checked out: whoever works there still needs it. After a squash or rebase merge `-d` refuses, since the commits were rewritten; once `gh pr view <n>` confirms the merge, use `-D`.
+
+      Done when the branch is gone on GitHub, and locally wherever no worktree holds it.
 4. **Verify** the base branch once everything is merged: fetch it, check it out, run the suite, and return to the branch you started on. A failure here is reported, not fixed quietly. Done when the suite has passed on the merged base, or its failure is in the report.
-5. **Report**: per pull request, whether it was merged, skipped or stopped, the findings and comments with what was done about each, and the result on the base branch. Done when the user can see every pull request's outcome and every comment's fate without asking.
+5. **Report**: per pull request, whether it was merged (and by which method), skipped or stopped, which branches were deleted, the findings and comments with what was done about each, and the result on the base branch. Done when the user can see every pull request's outcome and every comment's fate without asking.
 
 ## The two review axes
 
