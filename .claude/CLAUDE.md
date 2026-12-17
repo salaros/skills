@@ -14,7 +14,9 @@ This repo is one plugin, `salaros-ai-skills` (display name "Salaros AI skills").
 - Each skill must stand on its own. Never reference, defer to, or tell Claude to load another skill: the reader may not have it installed, and a skill that points at a missing one leaves Claude guessing.
 - If a skill depends on a tool (an MCP server, a CLI), name the tool and say what to do when it is absent.
 - Frontmatter `name` must match the skill's folder. Quote a frontmatter value that contains `: ` or starts with a YAML indicator character: Claude Code tolerates it unquoted; stricter installers skip the skill.
-- After changing a skill or a manifest, run all three (CI runs the first two):
+- A section several skills share word for word (`## Interviewing` in the document skills) is copied, not referenced, so edit every copy together. `scripts/check-shared-sections.py` lists the shared headings and fails on drift.
+- After changing a skill or a manifest, run all four (CI runs the first three):
   - `uv run scripts/check-frontmatter.py`
   - `uv run scripts/check-manifests.py`
+  - `uv run scripts/check-shared-sections.py`
   - `claude plugin validate . --strict`

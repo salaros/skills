@@ -1,6 +1,7 @@
 ---
 name: spec
 description: Write or revise a SPEC, the technical design document that says how the system satisfies its requirements. Use when the requirements are agreed (whatever requirement documents the project uses, and an accepted RFC or ADRs where a choice was argued) and engineering needs the architecture, data model, interfaces and test strategy written down before an implementation plan. Not for requirements (a TRD), for comparing options (an RFC) or for recording a decision (an ADR).
+disable-model-invocation: true
 ---
 
 # Technical design (SPEC)
@@ -30,7 +31,7 @@ Ask each round through the harness's question tool where it holds the round, wit
 1. **Collect the inputs.** The requirement documents the project uses (a PRD, a TRD, EARS statements, user stories, BDD scenarios) with their item IDs, every ADR that binds the area, and the RFC whose Resolution chose this design, if there was one. A requirement with no agreed upstream is written first, never assumed. Work on tooling with no product requirement behind it derives from the ADR or the review that raised it. Done when every input has an ID for the `**Derived from:**` line and no requirement the design must meet is missing from it.
 2. **Frame the design** by interviewing the user in rounds (see Interviewing): goals as the requirements it satisfies, non-goals as what it leaves for later, the constraints the ADRs and any TRD impose, and the seams where the design meets code that already exists. Done when the user agrees the goals and non-goals.
 3. **Draft** `docs/spec/NNNN-<slug>.md`, numbered after the highest existing file, with the template below. Each part of the design a plan will later refine is a `### D-n` section, and each cites the requirements it meets as `DOC-ID/ITEM`. Done when every requirement in the inputs is met by at least one `D-n`, and every `D-n` names what it meets.
-4. **Confirm** with the user and fix what they change. A SPEC carries no status line: it is agreed once it is confirmed, and the plan that refines it is the record of that. Done when the user confirms and the project's docs checker passes, if it has one.
+4. **Confirm** with the user, fix what they change, and set `Status` to `Agreed`. A SPEC built on an RFC that is later superseded moves to the replacement RFC or is itself set to `Superseded by SPEC-NNNN`. Done when the user confirms and the project's docs checker passes, if it has one.
 5. **Hand off.** The failing tests the test strategy names are written first, and an implementation plan turns the `D-n` sections into ordered steps, citing `SPEC-NNNN/D-n`.
 
 ## Template
@@ -38,6 +39,7 @@ Ask each round through the harness's question tool where it holds the round, wit
 ```md
 # SPEC-NNNN: <title>
 
+**Status:** Draft | Agreed | Superseded by SPEC-NNNN
 **Derived from:** <the requirement documents, ADRs and accepted RFC it rests on: TRD-NNNN, ADR-NNNN, RFC-NNNN>
 
 ## Goals and non-goals

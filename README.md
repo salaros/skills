@@ -88,6 +88,7 @@ Skills stay one level deep under `skills/`: Antigravity and Gemini CLI do not sc
   ```bash
   uv run scripts/check-frontmatter.py
   uv run scripts/check-manifests.py
+  uv run scripts/check-shared-sections.py
   claude plugin validate . --strict
   ```
 
