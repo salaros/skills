@@ -1,6 +1,6 @@
 # Salaros AI skills
 
-Small, self-contained agent skills, shipped as one plugin, `salaros-ai-skills`, that installs in Claude Code, GitHub Copilot, Codex, Antigravity and Gemini CLI.
+Small, self-contained agent skills, shipped as one plugin, `salaros-ai-skills`, that installs in Claude Code, GitHub Copilot, Codex, Antigravity, Gemini CLI, Grok Build and Hermes Agent.
 
 ## Skills
 
@@ -57,21 +57,46 @@ agy plugin install https://github.com/salaros/skills
 gemini extensions install https://github.com/salaros/skills
 ```
 
+**OpenAI plugin directory, Grok Build, Hermes Agent**: use the [built packages](#build-packages).
+
 **Any other agent** (editable copies, updated by hand)
 
 ```bash
 npx skills@latest add salaros/skills
 ```
 
+## Build packages
+
+```bash
+uv run scripts/build-plugins.py
+```
+
+This writes a folder, `dist/<platform>/salaros-ai-skills/`, and a ZIP, `dist/salaros-ai-skills-<version>-<platform>.zip`, for each platform:
+
+| Platform | Manifest | How to use it |
+|----------|----------|---------------|
+| `claude` | `.claude-plugin/plugin.json` | `claude --plugin-dir dist/claude/salaros-ai-skills` |
+| `openai` | `.codex-plugin/plugin.json` | Upload the ZIP at [platform.openai.com/plugins](https://platform.openai.com/plugins) |
+| `copilot` | `.claude-plugin/plugin.json` | `copilot plugin install ./dist/copilot/salaros-ai-skills` |
+| `gemini-antigravity` | `gemini-extension.json`, `.antigravity-plugin/plugin.json` | `agy plugin install ./dist/gemini-antigravity/salaros-ai-skills`, or `gemini extensions install` with the same path |
+| `grok` | `plugin.json` ([Agent Plugins](https://agent-plugins.org/)) | `grok plugin install ./dist/grok/salaros-ai-skills --trust` |
+| `hermes` | `plugin.json` ([Agent Plugins](https://agent-plugins.org/)) | Copy the folder into `~/.hermes/plugins/`, then `hermes plugins enable salaros-ai-skills` |
+
+Hermes does not list plugin skills to the agent: ask for one by name, such as `salaros-ai-skills:pdd`. The `grok` package suits any other agent that reads Agent Plugins.
+
+Files sit at the root of each ZIP. GitHub's **Download ZIP** adds a wrapping folder, so do not upload that one.
+
 ## Layout
 
 ```text
-.claude-plugin/plugin.json       # source of truth: Claude Code, Copilot, Codex
+.claude-plugin/plugin.json       # source of truth: Claude Code, Copilot
 .claude-plugin/marketplace.json  # makes the repo its own marketplace
+.codex-plugin/plugin.json        # OpenAI: Codex, ChatGPT
 .antigravity-plugin/plugin.json  # Antigravity
 gemini-extension.json            # Gemini CLI
 assets/icon.png                  # plugin icon, full bleed
 assets/icon-padded.png           # same icon with ~10% transparent margin, for Antigravity
+scripts/build-plugins.py         # builds dist/: a folder and a ZIP per platform
 skills/<name>/SKILL.md           # one folder per skill, one level deep
 ```
 
@@ -89,6 +114,7 @@ Skills stay one level deep under `skills/`: Antigravity and Gemini CLI do not sc
   uv run scripts/check-frontmatter.py
   uv run scripts/check-manifests.py
   uv run scripts/check-shared-sections.py
+  uv run scripts/build-plugins.py
   claude plugin validate . --strict
   ```
 
