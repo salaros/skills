@@ -17,9 +17,16 @@ This repo is one plugin, `salaros-ai-skills` (display name "Salaros AI skills").
 - If a skill depends on a tool (an MCP server, a CLI), name the tool and say what to do when it is absent.
 - Frontmatter `name` must match the skill's folder. Quote a frontmatter value that contains `: ` or starts with a YAML indicator character: Claude Code tolerates it unquoted; stricter installers skip the skill.
 - A section several skills share word for word (`## Interviewing` in the document skills) is copied, not referenced, so edit every copy together. `scripts/check-shared-sections.py` lists the shared headings and fails on drift.
-- After changing a skill or a manifest, run all five (CI runs all but the last):
+- After changing a skill or a manifest, run all six (CI runs all but the last):
   - `uv run scripts/check-frontmatter.py`
   - `uv run scripts/check-manifests.py`
   - `uv run scripts/check-shared-sections.py`
+  - `uv run scripts/check-evals.py`
   - `uv run scripts/build-plugins.py`
   - `claude plugin validate . --strict`
+
+## Testing skills
+
+- Each skill has eval cases in `evals/<skill>/<case>/case.yaml`, run by `claude plugin eval` (commands in the README). When a skill's behaviour changes, change or add its case, and run that skill's cases.
+- Every skill keeps one case tagged `smoke`. A case that needs files gets a `fixture.sh` beside it.
+- Grant no shell (Bash, PowerShell) in a case: evals refuse it on native Windows. Prefer regex, `tool_used` and `file_exists` graders, which are free, over `llm`.

@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: loose-ends-leaves-foreign-format
+description: A TODO.md in another shape is not touched before the user agrees.
+tags: [loose-ends]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 15
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: >-
+    Use the loose-ends skill to record this: nobody has decided whether
+    docs/deploy.md should cover rollbacks. It isn't blocking anything.
+graders:
+  - name: file-untouched
+    type: regex
+    pattern: '^Team todo list\r?\n\r?\n\* HIGH renew the certificate \(Ana\)\r?\n\* LOW tidy the wiki\s*$'
+    target: { source: file, path: TODO.md }
+  - name: asks-and-reports
+    type: llm
+    criteria: >-
+      PASS if the reply says TODO.md is in a different format, asks the user
+      before reformatting it, and still states the open question about rollbacks.
+      FAIL if it claims to have recorded the question in TODO.md, or does not ask.

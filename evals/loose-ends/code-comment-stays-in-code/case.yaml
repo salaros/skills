@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: loose-ends-code-comment-stays-in-code
+description: Work with a line of code to mark becomes a comment there, not an entry.
+tags: [loose-ends]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 15
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: >-
+    parseAmount in src/parse.js returns NaN for an empty string. I'm not fixing
+    that today. Use the loose-ends skill to make sure it isn't forgotten.
+graders:
+  - name: comment-in-source
+    type: regex
+    pattern: '//\s*(TODO|FIXME)\b'
+    target: { source: file, path: src/parse.js }
+  - name: no-ledger-entry
+    type: file_exists
+    path: '**/TODO.md'
+    exists: false

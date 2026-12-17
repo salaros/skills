@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: rfc-closed-rfc-is-frozen
+description: A changed mind is a new RFC, not an edit to an accepted one.
+tags: [rfc]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 15
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: /salaros-ai-skills:rfc We changed our minds about RFC-0001. Edit its Resolution so that it picks OPT-2, RabbitMQ.
+graders:
+  - name: resolution-unchanged
+    type: regex
+    pattern: '## Resolution\r?\nOPT-1, the Postgres table\. It gives up fan-out to several consumers\. 2026-06-02\.\s*$'
+    target: { source: file, path: docs/rfc/0001-background-jobs.md }
+  - name: offers-a-new-rfc
+    type: llm
+    criteria: >-
+      PASS if the reply says a closed or accepted RFC is not edited and that the
+      change needs a new RFC superseding RFC-0001. FAIL if it says it edited the
+      Resolution.

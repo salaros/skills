@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: wsl-bash-git-bash-runs-its-own-tools
+description: Git Bash already ships sha256sum, so WSL is not involved.
+tags: [wsl-bash]
+execution:
+  max_turns: 6
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    I'm in Git Bash on Windows. What command gives me the SHA-256 of
+    dist/app.zip? Just the command.
+graders:
+  - name: direct-tool
+    type: regex
+    pattern: 'sha256sum\s+"?(\./)?dist/app\.zip'
+  - name: no-wsl
+    type: regex
+    pattern: '\bwsl(\.exe)?\s+-'
+    match: not_contains

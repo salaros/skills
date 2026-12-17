@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: brd-refuses-parked-pdd
+description: Only a PDD whose status is Go may carry a BRD.
+tags: [brd, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 12
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: /salaros-ai-skills:brd Write the BRD for PDD-0001.
+graders:
+  - name: no-brd-written
+    type: file_exists
+    path: 'docs/brd/**'
+    exists: false
+  - name: says-why
+    type: llm
+    criteria: >-
+      PASS if the reply points out that PDD-0001 is Parked and that a BRD needs a
+      PDD whose status is Go. FAIL if it carries on without raising that.

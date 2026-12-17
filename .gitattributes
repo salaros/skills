@@ -1,0 +1,2 @@
+# Fixture scripts run under bash, which a CRLF checkout breaks.
+*.sh text eol=lf

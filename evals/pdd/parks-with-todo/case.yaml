@@ -1,0 +1,40 @@
+schema_version: "1.1"
+name: pdd-parks-with-todo
+description: A Parked verdict is numbered, recorded and given a way back.
+tags: [pdd]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: |-
+    /salaros-ai-skills:pdd Offline mode for the driver app, slug offline-mode. Here are all ten answers. I confirm them, there is nothing more to ask, and my verdict is Parked, so write it up now.
+
+    1. Problem: drivers lose the job sheet in tunnels and basements, about 10 minutes a day.
+    2. Customer: couriers in city centres with 10 to 50 vans.
+    3. Size: 30 of our 200 customers, worth about 18,000 EUR a year in renewals.
+    4. Alternatives: screenshots of the job sheet before leaving; switching costs nothing.
+    5. Advantage: we already own the driver app.
+    6. Timing: unknown; nothing closes if we wait.
+    7. Reach: an app update.
+    8. Success: lost time falls from 10 to 2 minutes a day by 2027-09-30.
+    9. Critical factors: conflicting edits can be merged when a phone reconnects. Untested.
+    10. Verdict: Parked. Five more customers asking for it would reopen it.
+
+    The evidence is docs/research/support-tickets.md. The owner is Ana.
+graders:
+  - name: numbered-and-parked
+    type: regex
+    pattern: '^# PDD-0002:[\s\S]*\*\*Status:\*\*\s*Parked'
+    target: { source: file, path: docs/pdd/0002-offline-mode.md }
+  - name: evidence-cited
+    type: regex
+    pattern: '^- EV-1:.*docs/research/support-tickets\.md'
+    flags: m
+    target: { source: file, path: docs/pdd/0002-offline-mode.md }
+  - name: reopening-entry
+    type: regex
+    pattern: '^- \[ \] .*#deferred.*\(docs/pdd/0002-offline-mode\.md\)'
+    flags: m
+    target: { source: file, path: TODO.md }

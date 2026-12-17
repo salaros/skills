@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: spec-covers-every-requirement
+description: Every requirement is met by a design section that cites it.
+tags: [spec]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: |-
+    /salaros-ai-skills:spec Write the SPEC for TRD-0001, slug job-queue. These are my complete, confirmed answers, so ask nothing more and draft it now.
+
+    - Goals: all three requirements in TRD-0001. Non-goals: scheduled jobs (a later SPEC) and a dashboard (the operations backlog).
+    - The design is settled: one `jobs` table in the existing Postgres 16, workers claiming rows with FOR UPDATE SKIP LOCKED, at most 5 attempts with exponential backoff, then status `dead`.
+    - Existing code it meets: src/db.js holds the connection pool; nothing else changes.
+graders:
+  - name: derived-from-trd
+    type: regex
+    pattern: '^# SPEC-0001:[\s\S]*\*\*Derived from:\*\*.*TRD-0001'
+    target: { source: file, path: docs/spec/0001-job-queue.md }
+  - name: every-requirement-met
+    type: regex
+    pattern: '### D-1\b(?=[\s\S]*TRD-0001/TR-1\b)(?=[\s\S]*TRD-0001/TR-2\b)(?=[\s\S]*TRD-0001/TR-3\b)'
+    target: { source: file, path: docs/spec/0001-job-queue.md }
+  - name: specific-design
+    type: llm
+    focus: { source: file, path: docs/spec/0001-job-queue.md }
+    criteria: >-
+      PASS if every "### D-n" section names the TRD-0001 item it satisfies and says
+      what happens on failure, the test strategy names concrete tests, and no
+      section weighs alternative designs against each other. FAIL otherwise.

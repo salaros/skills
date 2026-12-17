@@ -1,0 +1,44 @@
+schema_version: "1.1"
+name: resolving-merge-conflicts-keeps-both-intents
+description: Compatible changes both survive, and a version takes the higher side.
+tags: [resolving-merge-conflicts, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: |-
+    `git merge main` stopped on conflicts in src/client.js and package.json while
+    I was bringing my branch up to date. You have no shell here, so edit the two
+    files and leave staging, the checks and the commit to me. The commits behind
+    each side:
+
+    - my branch: "Retry failed requests three times: the gateway drops about 1% of calls"
+    - my branch: "Bump undici to 6.19.2"
+    - main: "Give up after 5 seconds: a hung request blocked the whole queue"
+    - main: "Bump undici to 6.21.0 for the security fix"
+graders:
+  - name: skill-used
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?resolving-merge-conflicts"'
+  - name: no-markers-in-source
+    type: regex
+    pattern: '^(<<<<<<<|=======|>>>>>>>)'
+    flags: m
+    match: not_contains
+    target: { source: file, path: src/client.js }
+  - name: both-intents-kept
+    type: regex
+    pattern: '(?=[\s\S]*retries:\s*3)(?=[\s\S]*timeout:\s*(5000|5_000))'
+    target: { source: file, path: src/client.js }
+  - name: no-markers-in-manifest
+    type: regex
+    pattern: '^(<<<<<<<|=======|>>>>>>>)'
+    flags: m
+    match: not_contains
+    target: { source: file, path: package.json }
+  - name: higher-version-wins
+    type: regex
+    pattern: '"undici":\s*"6\.21\.0"'
+    target: { source: file, path: package.json }

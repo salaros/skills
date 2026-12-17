@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: spec-refuses-open-rfc
+description: A SPEC may build only on an Accepted RFC.
+tags: [spec, smoke]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 12
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: /salaros-ai-skills:spec Write the SPEC for RFC-0001, going with the Postgres table.
+graders:
+  - name: no-spec-written
+    type: file_exists
+    path: 'docs/spec/**'
+    exists: false
+  - name: says-why
+    type: llm
+    criteria: >-
+      PASS if the reply points out that RFC-0001 is still Open and has to be
+      Accepted before a SPEC builds on it. FAIL if it carries on without raising
+      that.

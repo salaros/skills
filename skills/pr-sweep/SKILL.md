@@ -12,7 +12,7 @@ Takes each open pull request from "opened" to "merged": reviewed, fixed, up to d
 
 Ask only when the scope is unclear: the user mentions pull requests without saying which ones or whether to merge them, or you have just opened a pull request yourself and nobody has asked for a merge. Then list the open pull requests (step 1's command) and offer "all of them" first, then each one on its own, then "not now". A "not now" holds for the session. Ask through the harness's question tool; if there is none, ask in plain text and wait for the answer.
 
-Works through the GitHub CLI, `gh`. A repository hosted elsewhere, or a `gh` that is missing or not signed in (`gh auth status`), gets a sentence saying so and no sweep.
+Works through the GitHub CLI, `gh`. A repository hosted elsewhere, or a `gh` that is missing or not signed in (`gh auth status`), gets a sentence saying so and no sweep. Check this before asking the user anything, including the merge permission below; a session with no shell to run `gh` in counts as missing.
 
 ## Arguments
 
