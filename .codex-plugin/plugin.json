@@ -1,0 +1,43 @@
+{
+  "name": "salaros-ai-skills",
+  "version": "2.3.1",
+  "description": "Small, self-contained skills: a TODO.md ledger for loose ends, Product Discovery Documents, business and technical requirements (BRD, TRD), RFCs and design SPECs, discovery interview records and syntheses, a pull request sweep that reviews, fixes and merges open PRs, merge conflict resolution, and Windows workstation conventions (WSL2 Bash, Microsoft Edge).",
+  "author": {
+    "name": "Yaroslav Zhmayev"
+  },
+  "homepage": "https://github.com/salaros/skills",
+  "repository": "https://github.com/salaros/skills",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "todo",
+    "product-discovery",
+    "requirements",
+    "rfc",
+    "design-docs",
+    "interviews",
+    "pull-requests",
+    "code-review",
+    "git",
+    "windows",
+    "wsl",
+    "edge"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Salaros AI skills",
+    "shortDescription": "Docs, PR and Git workflows",
+    "longDescription": "Small, self-contained skills: a TODO.md ledger for loose ends, Product Discovery Documents, business and technical requirements (BRD, TRD), RFCs and design SPECs, discovery interview records and syntheses, a pull request sweep that reviews, fixes and merges open PRs, merge conflict resolution, and Windows workstation conventions (WSL2 Bash, Microsoft Edge).",
+    "developerName": "Yaroslav Zhmayev",
+    "category": "Productivity",
+    "capabilities": [],
+    "websiteURL": "https://github.com/salaros/skills",
+    "defaultPrompt": [
+      "Record this open question in TODO.md",
+      "Write a Product Discovery Document for this idea",
+      "Sweep the open pull requests"
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  }
+}
