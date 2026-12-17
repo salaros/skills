@@ -36,6 +36,10 @@ if entry.get("name") != truth["name"]:
 if "version" in entry:
     failures.append(".claude-plugin/marketplace.json: remove `version`; it lives only in plugin.json")
 
+# Claude's plugin directory wants its icon in .claude-plugin/; Codex reads assets/.
+if (root / ".claude-plugin/icon.png").read_bytes() != (root / "assets/icon.png").read_bytes():
+    failures.append(".claude-plugin/icon.png: differs from assets/icon.png; copy one over the other")
+
 if failures:
     print("\n".join(failures), file=sys.stderr)
     sys.exit(1)

@@ -86,6 +86,10 @@ Hermes does not list plugin skills to the agent: ask for one by name, such as `s
 
 Files sit at the root of each ZIP. GitHub's **Download ZIP** adds a wrapping folder, so do not upload that one.
 
+### Claude plugin directory
+
+The directory refuses scripts, so it cannot take this repo as it is. On each push to `development` that raises the version, CI commits the `claude` package to the `claude-directory` branch. In the [developer portal](https://claude.ai/directory/manage), submit this repo with **Branch or tag** set to `claude-directory` and **Plugin path** left empty. Never edit that branch by hand.
+
 ## Layout
 
 ```text
@@ -94,6 +98,7 @@ Files sit at the root of each ZIP. GitHub's **Download ZIP** adds a wrapping fol
 .codex-plugin/plugin.json        # OpenAI: Codex, ChatGPT
 .antigravity-plugin/plugin.json  # Antigravity
 gemini-extension.json            # Gemini CLI
+.claude-plugin/icon.png          # copy of assets/icon.png, where Claude's plugin directory wants it
 assets/icon.png                  # plugin icon, full bleed
 assets/icon-padded.png           # same icon with ~10% transparent margin, for Antigravity
 scripts/build-plugins.py         # builds dist/: a folder and a ZIP per platform
@@ -118,6 +123,7 @@ Skills stay one level deep under `skills/`: Antigravity and Gemini CLI do not sc
   uv run scripts/check-evals.py
   uv run scripts/build-plugins.py
   claude plugin validate . --strict
+  claude plugin validate dist/claude/salaros-ai-skills --strict --profile directory
   ```
 
 ## Testing
