@@ -1,0 +1,28 @@
+{
+  "name": "salaros-ai-skills",
+  "displayName": "Salaros AI skills",
+  "version": "2.4.1",
+  "description": "Small, self-contained skills: a TODO.md ledger for loose ends, Product Discovery Documents, business and technical requirements (BRD, TRD), RFCs and design SPECs, discovery interview records and syntheses, a pull request sweep that reviews, fixes and merges open PRs, merge conflict resolution, and Windows workstation conventions (WSL2 Bash, Microsoft Edge).",
+  "author": {
+    "name": "Yaroslav Zhmayev"
+  },
+  "homepage": "https://github.com/salaros/skills",
+  "repository": "https://github.com/salaros/skills",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": [
+    "skills",
+    "todo",
+    "product-discovery",
+    "requirements",
+    "rfc",
+    "design-docs",
+    "interviews",
+    "pull-requests",
+    "code-review",
+    "git",
+    "windows",
+    "wsl",
+    "edge"
+  ]
+}
