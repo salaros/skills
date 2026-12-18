@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv run scripts/build-plugins.py
-      - name: Commit the package if its version is new
+      - name: Commit the package if its version is higher
         env:
           BRANCH: claude-directory
           GIT_AUTHOR_NAME: github-actions[bot]
@@ -45,11 +45,14 @@ jobs:
           package=dist/claude/salaros-ai-skills
           version=$(jq -r .version "$package/.claude-plugin/plugin.json")
           parent=()
-          if [ -n "$(git ls-remote --heads origin "$BRANCH")" ]; then
+          existing=$(git ls-remote --heads origin "$BRANCH")
+          if [ -n "$existing" ]; then
             git fetch --depth 1 origin "$BRANCH"
             published=$(git show FETCH_HEAD:.claude-plugin/plugin.json | jq -r .version)
-            if [ "$published" = "$version" ]; then
-              echo "$version is already published."
+            # Re-running an old workflow must not roll the branch back.
+            newest=$(printf '%s\n' "$published" "$version" | sort -V | tail -n 1)
+            if [ "$newest" = "$published" ]; then
+              echo "Nothing to publish: $BRANCH has $published, this is $version."
               exit 0
             fi
             parent=(-p "$(git rev-parse FETCH_HEAD)")

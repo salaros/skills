@@ -3,9 +3,10 @@
   dist/<platform>/salaros-ai-skills/               copy or install this folder
   dist/salaros-ai-skills-<version>-<platform>.zip  same files, at the ZIP's root
 
-Each package holds the skills plus only the manifests that platform reads. Most
-are copied from this repo. Grok and Hermes read the open Agent Plugins format (a
-root plugin.json), generated here because the repo must not have one.
+Each package holds the skills, a README cut to its intro, Skills and License, and
+only the manifests that platform reads. Most are copied from this repo. Grok and
+Hermes read the open Agent Plugins format (a root plugin.json), generated here
+because the repo must not have one.
 
 Run: uv run scripts/build-plugins.py
 """
@@ -22,7 +23,7 @@ root = Path(__file__).resolve().parent.parent
 dist = root / "dist"
 
 COMMON = ["skills", "README.md", "LICENSE"]
-README_SECTIONS = ["Skills", "License"]  # the rest is for people working in this repo
+PACKAGED_README_SECTIONS = ["Skills", "License"]  # the rest is for people working in this repo
 AGENT_PLUGINS = "plugin.json"  # generated, not copied
 
 PLATFORMS = {
@@ -59,12 +60,12 @@ def read(name):
 
 
 def package_readme():
-    """The README's intro and README_SECTIONS. Claude's plugin directory refuses a
-    package whose text runs package managers or names this repo's scripts."""
+    """The README's intro and PACKAGED_README_SECTIONS. Claude's plugin directory
+    refuses a package whose text runs package managers or names this repo's scripts."""
     intro, *sections = re.split(r"^(?=## )", read("README.md").decode("utf-8"), flags=re.M)
-    kept = [s for s in sections if s.splitlines()[0][3:] in README_SECTIONS]
-    if len(kept) != len(README_SECTIONS):
-        sys.exit(f"README.md: expected the sections {', '.join(README_SECTIONS)}")
+    kept = [s for s in sections if s.splitlines()[0][3:] in PACKAGED_README_SECTIONS]
+    if len(kept) != len(PACKAGED_README_SECTIONS):
+        sys.exit(f"README.md: expected the sections {', '.join(PACKAGED_README_SECTIONS)}")
     return (intro + "".join(kept)).encode("utf-8")
 
 

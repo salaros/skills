@@ -2,7 +2,7 @@
 
 .claude-plugin/plugin.json is the source of truth. Claude Code and Copilot read it;
 OpenAI (Codex, ChatGPT), Antigravity and Gemini CLI read their own manifests, which
-must match.
+must match. The two copies of the icon must match too.
 
 Run: uv run scripts/check-manifests.py
 """

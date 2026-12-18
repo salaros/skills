@@ -95,10 +95,10 @@ The directory refuses scripts, so it cannot take this repo as it is. On each pus
 ```text
 .claude-plugin/plugin.json       # source of truth: Claude Code, Copilot
 .claude-plugin/marketplace.json  # makes the repo its own marketplace
+.claude-plugin/icon.png          # copy of assets/icon.png, where Claude's plugin directory wants it
 .codex-plugin/plugin.json        # OpenAI: Codex, ChatGPT
 .antigravity-plugin/plugin.json  # Antigravity
 gemini-extension.json            # Gemini CLI
-.claude-plugin/icon.png          # copy of assets/icon.png, where Claude's plugin directory wants it
 assets/icon.png                  # plugin icon, full bleed
 assets/icon-padded.png           # same icon with ~10% transparent margin, for Antigravity
 scripts/build-plugins.py         # builds dist/: a folder and a ZIP per platform
@@ -113,6 +113,7 @@ Skills stay one level deep under `skills/`: Antigravity and Gemini CLI do not sc
 - Each skill must stand on its own: never reference or defer to another skill, since the reader may not have it installed.
 - If a skill depends on a tool (an MCP server, a CLI), name the tool and say what to do when it is absent.
 - Quote any frontmatter value that contains `: `.
+- Keep `skills/` free of anything but Markdown: Claude's plugin directory refuses scripts.
 - Change `name` or `version` in `.claude-plugin/plugin.json` and the other manifests together.
 - After changing a skill or a manifest, run:
 
