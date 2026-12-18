@@ -86,11 +86,16 @@ Hermes does not list plugin skills to the agent: ask for one by name, such as `s
 
 Files sit at the root of each ZIP. GitHub's **Download ZIP** adds a wrapping folder, so do not upload that one.
 
+### Claude plugin directory
+
+The directory refuses scripts, so it cannot take this repo as it is. On each push to `development` that raises the version, CI commits the `claude` package to the `claude-directory` branch. In the [developer portal](https://claude.ai/directory/manage), submit this repo with **Branch or tag** set to `claude-directory` and **Plugin path** left empty. Never edit that branch by hand.
+
 ## Layout
 
 ```text
 .claude-plugin/plugin.json       # source of truth: Claude Code, Copilot
 .claude-plugin/marketplace.json  # makes the repo its own marketplace
+.claude-plugin/icon.png          # copy of assets/icon.png, where Claude's plugin directory wants it
 .codex-plugin/plugin.json        # OpenAI: Codex, ChatGPT
 .antigravity-plugin/plugin.json  # Antigravity
 gemini-extension.json            # Gemini CLI
@@ -108,6 +113,7 @@ Skills stay one level deep under `skills/`: Antigravity and Gemini CLI do not sc
 - Each skill must stand on its own: never reference or defer to another skill, since the reader may not have it installed.
 - If a skill depends on a tool (an MCP server, a CLI), name the tool and say what to do when it is absent.
 - Quote any frontmatter value that contains `: `.
+- Keep `skills/` free of anything but Markdown: Claude's plugin directory refuses scripts.
 - Change `name` or `version` in `.claude-plugin/plugin.json` and the other manifests together.
 - After changing a skill or a manifest, run:
 
@@ -118,6 +124,7 @@ Skills stay one level deep under `skills/`: Antigravity and Gemini CLI do not sc
   uv run scripts/check-evals.py
   uv run scripts/build-plugins.py
   claude plugin validate . --strict
+  claude plugin validate dist/claude/salaros-ai-skills --strict --profile directory
   ```
 
 ## Testing

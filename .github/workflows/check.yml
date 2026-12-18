@@ -21,3 +21,43 @@ jobs:
       - run: uv run scripts/check-shared-sections.py
       - run: uv run scripts/check-evals.py
       - run: uv run scripts/build-plugins.py
+
+  publish-claude-directory:
+    name: Publish the Claude package to the claude-directory branch
+    needs: manifests
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: publish-claude-directory
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run scripts/build-plugins.py
+      - name: Commit the package if its version is higher
+        env:
+          BRANCH: claude-directory
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          package=dist/claude/salaros-ai-skills
+          version=$(jq -r .version "$package/.claude-plugin/plugin.json")
+          parent=()
+          existing=$(git ls-remote --heads origin "$BRANCH")
+          if [ -n "$existing" ]; then
+            git fetch --depth 1 origin "$BRANCH"
+            published=$(git show FETCH_HEAD:.claude-plugin/plugin.json | jq -r .version)
+            # Re-running an old workflow must not roll the branch back.
+            newest=$(printf '%s\n' "$published" "$version" | sort -V | tail -n 1)
+            if [ "$newest" = "$published" ]; then
+              echo "Nothing to publish: $BRANCH has $published, this is $version."
+              exit 0
+            fi
+            parent=(-p "$(git rev-parse FETCH_HEAD)")
+          fi
+          export GIT_INDEX_FILE="$RUNNER_TEMP/package-index"
+          git --work-tree="$package" add --all
+          commit=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "Release $version")
+          git push origin "$commit:refs/heads/$BRANCH"

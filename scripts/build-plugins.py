@@ -3,14 +3,16 @@
   dist/<platform>/salaros-ai-skills/               copy or install this folder
   dist/salaros-ai-skills-<version>-<platform>.zip  same files, at the ZIP's root
 
-Each package holds the skills plus only the manifests that platform reads. Most
-are copied from this repo. Grok and Hermes read the open Agent Plugins format (a
-root plugin.json), generated here because the repo must not have one.
+Each package holds the skills, a README cut to its intro, Skills and License, and
+only the manifests that platform reads. Most are copied from this repo. Grok and
+Hermes read the open Agent Plugins format (a root plugin.json), generated here
+because the repo must not have one.
 
 Run: uv run scripts/build-plugins.py
 """
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -21,12 +23,13 @@ root = Path(__file__).resolve().parent.parent
 dist = root / "dist"
 
 COMMON = ["skills", "README.md", "LICENSE"]
+PACKAGED_README_SECTIONS = ["Skills", "License"]  # the rest is for people working in this repo
 AGENT_PLUGINS = "plugin.json"  # generated, not copied
 
 PLATFORMS = {
-    "claude": [".claude-plugin/plugin.json", "assets/icon.png"],
+    "claude": [".claude-plugin/plugin.json", ".claude-plugin/icon.png"],
     "openai": [".codex-plugin/plugin.json", "assets/icon.png"],
-    "copilot": [".claude-plugin/plugin.json", "assets/icon.png"],
+    "copilot": [".claude-plugin/plugin.json", ".claude-plugin/icon.png"],
     "gemini-antigravity": ["gemini-extension.json", ".antigravity-plugin/plugin.json", "assets/icon-padded.png"],
     "grok": [AGENT_PLUGINS],
     "hermes": [AGENT_PLUGINS],
@@ -56,6 +59,16 @@ def read(name):
     return data if b"\0" in data else data.replace(b"\r\n", b"\n")
 
 
+def package_readme():
+    """The README's intro and PACKAGED_README_SECTIONS. Claude's plugin directory
+    refuses a package whose text runs package managers or names this repo's scripts."""
+    intro, *sections = re.split(r"^(?=## )", read("README.md").decode("utf-8"), flags=re.M)
+    kept = [s for s in sections if s.splitlines()[0][3:] in PACKAGED_README_SECTIONS]
+    if len(kept) != len(PACKAGED_README_SECTIONS):
+        sys.exit(f"README.md: expected the sections {', '.join(PACKAGED_README_SECTIONS)}")
+    return (intro + "".join(kept)).encode("utf-8")
+
+
 def main():
     subprocess.run([sys.executable, str(root / "scripts/check-manifests.py")], check=True)
     claude = json.loads((root / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
@@ -65,6 +78,7 @@ def main():
     for platform, own in PLATFORMS.items():
         copied = [path for path in own if path != AGENT_PLUGINS]
         files = {path: read(path) for path in repo_files(COMMON + copied)}
+        files["README.md"] = package_readme()
         if AGENT_PLUGINS in own:
             files[AGENT_PLUGINS] = agent_plugins_manifest(claude)
 

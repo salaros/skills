@@ -10,6 +10,7 @@ This repo is one plugin, `salaros-ai-skills` (display name "Salaros AI skills").
 - OpenAI's plugin upload requires `.codex-plugin/plugin.json`: do not rely on it reading the Claude manifest. `interface.displayName` and `interface.shortDescription` are limited to 30 characters, `interface.defaultPrompt` to three prompts (so is Antigravity's `suggestedPrompts`).
 - Never add a root `plugin.json`: Copilot, Codex and Antigravity all read one, and it would shadow the manifests above. `scripts/build-plugins.py` generates one inside the Grok and Hermes packages only.
 - `scripts/build-plugins.py` writes a folder and a ZIP per platform to `dist/` (ignored by git). To add a platform, add a line to its `PLATFORMS` and a row to the README table.
+- Claude's plugin directory refuses scripts, install commands and any `CLAUDE.md`, so it follows the `claude-directory` branch, where CI commits `dist/claude/` whenever the version rises. Never edit that branch by hand, and keep `skills/` free of anything but Markdown.
 
 ## Writing skills
 
@@ -17,13 +18,14 @@ This repo is one plugin, `salaros-ai-skills` (display name "Salaros AI skills").
 - If a skill depends on a tool (an MCP server, a CLI), name the tool and say what to do when it is absent.
 - Frontmatter `name` must match the skill's folder. Quote a frontmatter value that contains `: ` or starts with a YAML indicator character: Claude Code tolerates it unquoted; stricter installers skip the skill.
 - A section several skills share word for word (`## Interviewing` in the document skills) is copied, not referenced, so edit every copy together. `scripts/check-shared-sections.py` lists the shared headings and fails on drift.
-- After changing a skill or a manifest, run all six (CI runs all but the last):
+- After changing a skill or a manifest, run all seven (CI runs the first five):
   - `uv run scripts/check-frontmatter.py`
   - `uv run scripts/check-manifests.py`
   - `uv run scripts/check-shared-sections.py`
   - `uv run scripts/check-evals.py`
   - `uv run scripts/build-plugins.py`
   - `claude plugin validate . --strict`
+  - `claude plugin validate dist/claude/salaros-ai-skills --strict --profile directory`
 
 ## Testing skills
 

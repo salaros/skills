@@ -2,7 +2,7 @@
 
 .claude-plugin/plugin.json is the source of truth. Claude Code and Copilot read it;
 OpenAI (Codex, ChatGPT), Antigravity and Gemini CLI read their own manifests, which
-must match.
+must match. The two copies of the icon must match too.
 
 Run: uv run scripts/check-manifests.py
 """
@@ -35,6 +35,10 @@ if entry.get("name") != truth["name"]:
     failures.append(f".claude-plugin/marketplace.json: plugin name is {entry.get('name')!r}, {source} has {truth['name']!r}")
 if "version" in entry:
     failures.append(".claude-plugin/marketplace.json: remove `version`; it lives only in plugin.json")
+
+# Claude's plugin directory wants its icon in .claude-plugin/; Codex reads assets/.
+if (root / ".claude-plugin/icon.png").read_bytes() != (root / "assets/icon.png").read_bytes():
+    failures.append(".claude-plugin/icon.png: differs from assets/icon.png; copy one over the other")
 
 if failures:
     print("\n".join(failures), file=sys.stderr)
