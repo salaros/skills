@@ -23,7 +23,7 @@ jobs:
       - run: uv run scripts/build-plugins.py
 
   publish-claude-directory:
-    name: Publish the Claude package to the claude-directory branch
+    name: Publish the Claude package and release
     needs: manifests
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -35,6 +35,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv run scripts/build-plugins.py
       - name: Commit the package if its version is higher
+        id: publish
         env:
           BRANCH: claude-directory
           GIT_AUTHOR_NAME: github-actions[bot]
@@ -61,3 +62,12 @@ jobs:
           git --work-tree="$package" add --all
           commit=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "Release $version")
           git push origin "$commit:refs/heads/$BRANCH"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Tag the commit and create the GitHub release
+        if: steps.publish.outputs.version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.publish.outputs.version }}
+        run: |
+          awk -v version="$VERSION" '/^## / { on = ($2 == version); next } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$VERSION" dist/*.zip --target "$GITHUB_SHA" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"

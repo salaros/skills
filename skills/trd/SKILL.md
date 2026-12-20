@@ -1,6 +1,6 @@
 ---
 name: trd
-description: Write or revise a Technical Requirements Document (TRD), the home for non-functional requirements and technical constraints. Use when requirements are about performance, availability, security, compatibility, compliance, limits or operability rather than behaviour; when a PRD's quality goals need measurable targets; or when engineering-driven work (a migration, an upgrade, a hardening pass) needs requirements and has no business or product document to start from.
+description: "Write or revise a Technical Requirements Document (TRD): non-functional requirements and constraints, each with a target and a measurement."
 disable-model-invocation: true
 ---
 

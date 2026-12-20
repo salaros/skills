@@ -1,6 +1,6 @@
 ---
 name: pdd
-description: Write or revise a Product Discovery Document (PDD), an opportunity assessment that decides whether an idea is worth a BRD at all. Use when someone has an idea, a request or a market signal and asks whether it is worth building, who it is for, how big it is, or why now; before a BRD, when nobody has yet shown the problem is real.
+description: "Write or revise a Product Discovery Document (PDD): an opportunity assessment that ends in a Go, No-go or Parked verdict before any BRD."
 disable-model-invocation: true
 ---
 

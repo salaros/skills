@@ -1,6 +1,6 @@
 ---
 name: rfc
-description: Write a Request for Comments (RFC), a technical proposal that compares genuine alternatives and argues them out before anyone commits to a design. Use when a technical problem has two or more viable solutions and no obvious winner, when someone asks "how should we solve X" or "what are our options", or wants a proposal debated before an ADR or SPEC is written.
+description: "Write a Request for Comments (RFC): genuine alternatives compared against criteria and argued out before anyone commits to a design."
 disable-model-invocation: true
 ---
 
