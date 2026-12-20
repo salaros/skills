@@ -2,7 +2,8 @@
 
 .claude-plugin/plugin.json is the source of truth. Claude Code and Copilot read it;
 OpenAI (Codex, ChatGPT), Antigravity and Gemini CLI read their own manifests, which
-must match. The two copies of the icon must match too.
+must match. The two copies of the icon must match too, and
+CHANGELOG.md must have a section for the version.
 
 Run: uv run scripts/check-manifests.py
 """
@@ -39,6 +40,11 @@ if "version" in entry:
 # Claude's plugin directory wants its icon in .claude-plugin/; Codex reads assets/.
 if (root / ".claude-plugin/icon.png").read_bytes() != (root / "assets/icon.png").read_bytes():
     failures.append(".claude-plugin/icon.png: differs from assets/icon.png; copy one over the other")
+
+# scripts/bump-version.py dates this section; a hand-edited version would lack it.
+changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+if f"\n## {truth['version']} - " not in changelog:
+    failures.append(f"CHANGELOG.md: no section for {truth['version']}; release with scripts/bump-version.py")
 
 if failures:
     print("\n".join(failures), file=sys.stderr)

@@ -3,7 +3,7 @@
   dist/<platform>/salaros-ai-skills/               copy or install this folder
   dist/salaros-ai-skills-<version>-<platform>.zip  same files, at the ZIP's root
 
-Each package holds the skills, a README cut to its intro, Skills and License, and
+Each package holds the skills (with Codex's metadata in the OpenAI one only), a README cut to its intro, Skills and License, and
 only the manifests that platform reads. Most are copied from this repo. Grok and
 Hermes read the open Agent Plugins format (a root plugin.json), generated here
 because the repo must not have one.
@@ -25,6 +25,7 @@ dist = root / "dist"
 COMMON = ["skills", "README.md", "LICENSE"]
 PACKAGED_README_SECTIONS = ["Skills", "License"]  # the rest is for people working in this repo
 AGENT_PLUGINS = "plugin.json"  # generated, not copied
+CODEX_METADATA = "/agents/openai.yaml"  # only Codex reads it
 
 PLATFORMS = {
     "claude": [".claude-plugin/plugin.json", ".claude-plugin/icon.png"],
@@ -77,7 +78,11 @@ def main():
     shutil.rmtree(dist, ignore_errors=True)
     for platform, own in PLATFORMS.items():
         copied = [path for path in own if path != AGENT_PLUGINS]
-        files = {path: read(path) for path in repo_files(COMMON + copied)}
+        files = {
+            path: read(path)
+            for path in repo_files(COMMON + copied)
+            if platform == "openai" or not path.endswith(CODEX_METADATA)
+        }
         files["README.md"] = package_readme()
         if AGENT_PLUGINS in own:
             files[AGENT_PLUGINS] = agent_plugins_manifest(claude)
