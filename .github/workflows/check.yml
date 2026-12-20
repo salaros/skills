@@ -35,7 +35,6 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv run scripts/build-plugins.py
       - name: Commit the package if its version is higher
-        id: publish
         env:
           BRANCH: claude-directory
           GIT_AUTHOR_NAME: github-actions[bot]
@@ -62,12 +61,15 @@ jobs:
           git --work-tree="$package" add --all
           commit=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "Release $version")
           git push origin "$commit:refs/heads/$BRANCH"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Tag the commit and create the GitHub release
-        if: steps.publish.outputs.version
+      - name: Tag the commit and create the GitHub release, unless it exists
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.publish.outputs.version }}
         run: |
+          # Asks GitHub, not the step above, so a re-run after a failure here still releases.
+          VERSION=$(jq -r .version .claude-plugin/plugin.json)
+          if gh release view "$VERSION" > /dev/null 2>&1; then
+            echo "Release $VERSION already exists."
+            exit 0
+          fi
           awk -v version="$VERSION" '/^## / { on = ($2 == version); next } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           gh release create "$VERSION" dist/*.zip --target "$GITHUB_SHA" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"

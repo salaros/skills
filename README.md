@@ -135,7 +135,7 @@ Skills stay one level deep under `skills/`: Antigravity and Gemini CLI do not sc
 - If a skill depends on a tool (an MCP server, a CLI), name the tool and say what to do when it is absent.
 - Quote any frontmatter value that contains `: `.
 - Keep `skills/` free of anything but Markdown and each skill's `agents/openai.yaml`: Claude's plugin directory refuses scripts.
-- A skill only a person should start sets `disable-model-invocation: true` in `SKILL.md` and `policy.allow_implicit_invocation: false` in `agents/openai.yaml`, and its `description` is one line for a person. Any other skill's `description` says when the agent should reach for it.
+- A skill only a person should start sets `disable-model-invocation: true` in `SKILL.md` and `policy.allow_implicit_invocation: false` in `agents/openai.yaml`. Every skill's `description` says when the agent should reach for it, because some harnesses honour neither switch.
 - Change `name` in `.claude-plugin/plugin.json` and the other manifests together.
 - To release, write the entries under `## Unreleased` in `CHANGELOG.md`, run `uv run scripts/bump-version.py patch` (or `minor`, `major`, or a version) and commit. CI does the rest.
 - After changing a skill or a manifest, run:

@@ -1,6 +1,6 @@
 ---
 name: spec
-description: "Write or revise a SPEC: the technical design that says how the system satisfies its agreed requirements."
+description: Write or revise a SPEC, the technical design document that says how the system satisfies its requirements. Use when the requirements are agreed (whatever requirement documents the project uses, and an accepted RFC or ADRs where a choice was argued) and engineering needs the architecture, data model, interfaces and test strategy written down before an implementation plan. Not for requirements (a TRD), for comparing options (an RFC) or for recording a decision (an ADR).
 disable-model-invocation: true
 ---
 
