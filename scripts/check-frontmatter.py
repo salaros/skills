@@ -11,7 +11,9 @@ limits, and the invocation switches to true or false.
 
 Each skill also has an `agents/openai.yaml`, Codex's metadata. A skill is
 user-invoked in Claude Code (`disable-model-invocation: true`) and in Codex
-(`policy.allow_implicit_invocation: false`) or in neither.
+(`policy.allow_implicit_invocation: false`) or in neither. A relative link
+in a SKILL.md must point at a file in the skill's folder.
+
 Adapted from mattpocock/skills (MIT), scripts/check-frontmatter.mjs.
 
 Run: uv run scripts/check-frontmatter.py
@@ -62,6 +64,11 @@ for path in skill_files:
     # Unquoted, a hint like [review|fix] parses as a YAML list, not the text shown.
     if "argument-hint" in data and not isinstance(data["argument-hint"], str):
         failures.append(f"{where}: `argument-hint` must be a quoted string, not {data['argument-hint']!r}")
+
+    # A template or reference a skill keeps beside its SKILL.md must be there.
+    for target in re.findall(r"\]\((?![a-z]+:|#)([^)#\s]+)", path.read_text(encoding="utf-8")):
+        if not (path.parent / target).is_file():
+            failures.append(f"{where}: links to `{target}`, which does not exist")
 
     codex_path = path.parent / "agents/openai.yaml"
     codex_where = codex_path.relative_to(root).as_posix()
