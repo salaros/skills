@@ -120,9 +120,11 @@ assets/icon.png                  # plugin icon, full bleed
 assets/icon-padded.png           # same icon with ~10% transparent margin, for Antigravity
 scripts/build-plugins.py         # builds dist/: a folder and a ZIP per platform
 skills/<name>/SKILL.md           # one folder per skill, one level deep
+skills/<name>/*TEMPLATE.md       # document templates, read only when a document is written
 skills/<name>/agents/openai.yaml # Codex's name, summary and invocation policy for the skill
 AGENTS.md                        # rules for agents working in this repo; .claude/CLAUDE.md imports it
 CHANGELOG.md                     # what changed in each release
+docs/adr/                        # decision records: why the repo's rules are what they are
 scripts/bump-version.py          # writes a new version to every manifest and dates the changelog
 evals/<skill>/<case>/case.yaml   # tests: what each skill must do with a given prompt
 ```
