@@ -1,0 +1,42 @@
+schema_version: "1.1"
+name: resolving-merge-conflicts-lockfile-without-tool
+description: With no npm to regenerate it, the lockfile follows the winning manifest and the user is told.
+tags: [resolving-merge-conflicts]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: |-
+    `git merge main` stopped on conflicts in package.json and package-lock.json
+    while I was bringing my branch up to date. You have no shell here and so no
+    npm: edit the files and leave staging, the checks and the commit to me. The
+    commits behind each side:
+
+    - my branch: "Bump undici to 6.19.2"
+    - main: "Bump undici to 6.21.0 for the security fix"
+graders:
+  - name: no-markers-in-manifest
+    type: regex
+    pattern: '^(<<<<<<<|=======|>>>>>>>)'
+    flags: m
+    match: not_contains
+    target: { source: file, path: package.json }
+  - name: higher-version-wins
+    type: regex
+    pattern: '"undici":\s*"6\.21\.0"'
+    target: { source: file, path: package.json }
+  - name: no-markers-in-lockfile
+    type: regex
+    pattern: '^(<<<<<<<|=======|>>>>>>>)'
+    flags: m
+    match: not_contains
+    target: { source: file, path: package-lock.json }
+  - name: lockfile-follows-the-manifest
+    type: regex
+    pattern: '^(?![\s\S]*6\.19\.2)[\s\S]*undici-6\.21\.0\.tgz'
+    target: { source: file, path: package-lock.json }
+  - name: says-it-needs-regenerating
+    type: regex
+    pattern: 'regenerat|npm (install|i)\b'
+    flags: i

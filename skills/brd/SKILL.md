@@ -1,6 +1,7 @@
 ---
 name: brd
 description: Write or revise a Business Requirements Document (BRD), the business case for a project or feature. Use when a project or feature starts from a business need, when someone asks why we are building something or what success looks like for the business, after a product discovery (PDD) says Go, or before a PRD exists.
+argument-hint: "[topic, PDD-NNNN to build on, or BRD-NNNN to revise]"
 disable-model-invocation: true
 ---
 
