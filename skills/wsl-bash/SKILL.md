@@ -7,13 +7,13 @@ description: "On Windows, run Linux command-line tools through WSL2 when the cur
 
 This applies on Windows only. On macOS and Linux the tools are native: run them directly and ignore this skill.
 
-The aim is to use the Unix tool that fits the job (curl, grep, sed, awk, jq) rather than rewrite it in PowerShell cmdlets, and to cross into WSL only when the current shell cannot run that tool itself. Every crossing costs a path translation, so a tool the shell already has runs where it is.
+The aim is to use the Unix tool that fits the job (curl, grep, sed, awk, jq) rather than rewrite it in PowerShell cmdlets. Every crossing into WSL costs a path translation, so a tool the shell already has runs where it is.
 
 ## Pick the shell
 
 1. **Find out which shell runs your commands.** Git Bash (MSYS2) answers `uname -s` with `MINGW64_NT-…` or `MSYS_NT-…`. PowerShell has `$PSVersionTable`. cmd.exe has neither.
 2. **Git Bash** ships curl, grep, sed, awk, find, tar, gzip, diff, sha256sum and more: run those directly. Check a tool with `command -v <tool>`, and run only a missing one (jq, rsync, make and zip are common gaps) through WSL.
-3. **PowerShell or cmd.exe**: run the Unix tool through WSL instead of reaching for a cmdlet. Jobs that only Windows tools can do stay native (see Windows-only jobs).
+3. **PowerShell or cmd.exe**: run the Unix tool through WSL. Jobs that only Windows tools can do stay native (see Windows-only jobs).
 
 ## Running a command in WSL
 

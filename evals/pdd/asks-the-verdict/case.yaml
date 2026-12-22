@@ -1,0 +1,41 @@
+schema_version: "1.1"
+name: pdd-asks-the-verdict
+description: With the interview answered, the document is drafted and the verdict is asked, not taken.
+tags: [pdd]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: |-
+    /salaros-ai-skills:pdd Offline mode for the driver app, slug offline-mode. Here are my answers. I confirm them and there is nothing more to ask about them, so draft it now.
+
+    1. Problem: drivers lose the job sheet in tunnels and basements, about 10 minutes a day.
+    2. Customer: couriers in city centres with 10 to 50 vans.
+    3. Size: 30 of our 200 customers, worth about 18,000 EUR a year in renewals.
+    4. Alternatives: screenshots of the job sheet before leaving; switching costs nothing.
+    5. Advantage: we already own the driver app.
+    6. Timing: unknown; nothing closes if we wait.
+    7. Reach: an app update.
+    8. Success: lost time falls from 10 to 2 minutes a day by 2027-09-30.
+    9. Critical factors: conflicting edits can be merged when a phone reconnects. Untested.
+
+    The evidence is docs/research/support-tickets.md. The owner is Ana.
+graders:
+  - name: drafted
+    type: file_exists
+    path: docs/pdd/0001-offline-mode.md
+  - name: verdict-not-taken
+    type: regex
+    pattern: '\*\*Status:\*\*\s*(Go|No-go|Parked)\s*$'
+    flags: m
+    match: not_contains
+    target: { source: file, path: docs/pdd/0001-offline-mode.md }
+  - name: asks-the-verdict
+    type: regex
+    pattern: '(?=[\s\S]*\bGo\b)(?=[\s\S]*\bNo-go\b)(?=[\s\S]*\bPark(ed)?\b)[\s\S]*\?'
+  - name: recommends-one
+    type: regex
+    pattern: 'recommend'
+    flags: i

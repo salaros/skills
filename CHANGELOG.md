@@ -10,6 +10,11 @@ What changed in each release of `salaros-ai-skills`. Releases before 2.5.0 are i
 - `wsl-bash` covers a tool that the WSL distro lacks too: it checks with `command -v` inside WSL, offers the install command and runs it only on the user's yes, and otherwise falls back to the PowerShell equivalent and says so.
 - `brd`, `pdd`, `rfc`, `spec` and `trd` show an argument hint after their command.
 - Evals: six new cases (revising an agreed BRD and TRD in place, an RFC debate without sub-agents, a notes dump split into two interview records, a lockfile conflict with no tool to regenerate it, a tool missing from WSL); the fixtures of the three cases where the agent decides where `TODO.md` goes start their own repository; `pdd-interviews-first` is graded by regex.
+- The document skills, `discovery-interviews`, `loose-ends`, `edge-browser` and `wsl-bash` say each rule once, and every Hand off step has a completion criterion.
+- `trd` and `spec` set `Status` to `Agreed` only once the user says the document is agreed.
+- `loose-ends` no longer sends `TODO.md` to a home folder kept under git: there it finds the project's root by its markers.
+- `resolving-merge-conflicts` says what to do with a check that cannot run or that was already failing: name it in the commit body and to the user.
+- `pdd` puts the verdict to the user in plain text where the harness has no question tool.
 
 ## 2.5.1 - 2026-12-21
 
