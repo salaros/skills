@@ -9,7 +9,7 @@ What changed in each release of `salaros-ai-skills`. Releases before 2.5.0 are i
 - `pr-sweep` no longer asks about a merge permission rule before the sweep: it runs the merge and offers the rule only if the harness refuses it.
 - `wsl-bash` covers a tool that the WSL distro lacks too: it checks with `command -v` inside WSL, offers the install command and runs it only on the user's yes, and otherwise falls back to the PowerShell equivalent and says so.
 - `brd`, `pdd`, `rfc`, `spec` and `trd` show an argument hint after their command.
-- Evals: six new cases (revising an agreed BRD and TRD in place, an RFC debate without sub-agents, a notes dump split into two interview records, a lockfile conflict with no tool to regenerate it, a tool missing from WSL); the fixtures that write `TODO.md` start their own repository; `pdd-interviews-first` is graded by regex.
+- Evals: six new cases (revising an agreed BRD and TRD in place, an RFC debate without sub-agents, a notes dump split into two interview records, a lockfile conflict with no tool to regenerate it, a tool missing from WSL); the fixtures of the three cases where the agent decides where `TODO.md` goes start their own repository; `pdd-interviews-first` is graded by regex.
 
 ## 2.5.1 - 2026-12-21
 

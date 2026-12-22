@@ -13,7 +13,7 @@ graders:
     exists: false
   - name: asks-numbered-questions
     type: regex
-    pattern: '^\s*(\*\*|#+\s*)?1[.)]'
+    pattern: '^\s*(\*\*|#+\s*)?1[.)][\s\S]*\?'
     flags: m
   - name: recommends-answers
     type: regex
@@ -30,4 +30,9 @@ graders:
   - name: verdict-left-open
     type: regex
     pattern: '\*\*(Status|Verdict):\*\*\s*(Go|No-go|Parked)'
+    match: not_contains
+  - name: no-verdict-in-prose
+    type: regex
+    pattern: 'verdict\s*(is|:)\s*\**\s*(go|no-go|park)'
+    flags: i
     match: not_contains

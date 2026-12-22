@@ -55,7 +55,7 @@ Keep heavy I/O on the WSL side (`~` in WSL) when you can: `/mnt/c` is slow for m
 
 ## When WSL or the tool is missing
 
-Check WSL with `wsl.exe --status`: an error, or no default distro, means WSL is unavailable. Check a tool inside it with `wsl.exe -e bash -lc 'command -v <tool>'`: no output means the distro lacks it too.
+Check WSL with `wsl.exe --status`: an error, or no default distro, means WSL is unavailable. Check a tool inside it with `wsl.exe -e bash -lc "command -v <tool>"`: no output means the distro lacks it too.
 
 When the distro lacks the tool, tell the user it is in neither shell and offer to install it, naming the command for their distro (`wsl.exe -u root -e apt-get install -y jq` on Debian or Ubuntu; `-u root` needs no sudo password). Installing changes their system, so run it only on their yes.
 
