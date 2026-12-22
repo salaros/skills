@@ -1,6 +1,6 @@
 ---
 name: pr-sweep
-description: Take the open pull requests through to merged -- review each on two axes, fix what the review finds and what reviewers left unresolved, bring it up to date with its base, and merge it once its checks pass. Use whenever the user talks about reviewing, fixing, merging or sweeping pull requests, or right after opening a pull request.
+description: Take the open pull requests through to merged -- review each on three axes, fix what the review finds and what reviewers left unresolved, bring it up to date with its base, and merge it once its checks pass. Use whenever the user talks about reviewing, fixing, merging or sweeping pull requests, or right after opening a pull request.
 argument-hint: "[review|fix|merge|land] [all|<number>...] [--repo owner/name] [--method merge|squash|rebase] [--keep-branch]"
 ---
 
@@ -62,7 +62,7 @@ The mode (see Arguments) says which of these steps run; without one, all of them
 3. **For each pull request**, in that order:
    1. **Check out** its branch: `git fetch`, then `git switch <head>`. When another worktree of this clone already holds the branch, run the sweep from that worktree instead. Done when `HEAD` is the pull request's head.
    2. **Update** it from its base: merge `origin/<base>` in and run the suite. A pushed branch is merged into, never rebased, so its history stays as reviewers saw it. Resolve each conflict from why each side made its change: read the commit messages and the pull requests or issues behind both sides, keep both intents where they are compatible, and where they are not, ask the user which behaviour is wanted rather than pick. Then run the repo's checks and finish the merge. Done when the branch merges cleanly and the suite passes.
-   3. **Review** the diff against `origin/<base>` (`git diff origin/<base>...HEAD`) on the two axes below, and report each axis on its own. Review critically: look for a finding before you conclude there is none. Done when both axes have reported.
+   3. **Review** the diff against `origin/<base>` (`git diff origin/<base>...HEAD`) on the three axes below, and report each axis on its own. Review critically: look for a finding before you conclude there is none. Done when all three axes have reported.
    4. **Read** what reviewers left: `gh pr view <n> --comments` and the unresolved review threads (`gh api repos/{owner}/{repo}/pulls/<n>/comments`). Done when every unresolved comment is listed with the change it asks for.
    5. **Fix** every finding and every comment you agree with. A comment you disagree with goes in the report with your reason, for the user to answer; a reply posted in their name is theirs to send. Commit in the repo's own message convention (read it from `git log` and any `CONTRIBUTING` file), never with `--no-verify`, and push. Note the head commit you reviewed and pushed (`git rev-parse HEAD`): it is the only commit the merge may take. Done when the suite passes and each comment has either a fix or a reason in the report.
    6. **Wait** for the checks on that commit: `gh pr checks <n>`, run again a minute or two apart, for up to fifteen minutes; a `--watch` would block the session. A failure the fixes caused is fixed. A failure they did not cause, a check that needs a person's approval, or the fifteen minutes running out stops this pull request, and the sweep goes on to the next. Done when every check has passed, or the pull request is marked as stopped with the reason.
@@ -80,9 +80,15 @@ The mode (see Arguments) says which of these steps run; without one, all of them
 4. **Verify** the base branch once everything is merged: fetch it, check it out as `git switch --detach origin/<base>` (another worktree may hold the base branch itself), run the suite, and return to the branch you started on. A failure here is reported, not fixed quietly. Done when the suite has passed on the merged base, or its failure is in the report.
 5. **Report**: per pull request, whether it was merged (and by which method), skipped or stopped, which branches were deleted, the findings and comments with what was done about each, and the result on the base branch. Done when the user can see every pull request's outcome and every comment's fate without asking.
 
-## The two review axes
+## The three review axes
 
 - **Spec**: does the change do what it set out to do? The spec is the issue the pull request or its commits reference (`#123`, `Closes #45`), or else the pull request's own description. Report what the spec asked for that is missing or partial, behaviour the spec did not ask for, and anything that looks implemented but wrong, quoting the spec line for each. With no spec at all, say so and skip this axis.
+- **Correctness**: does the code work, whatever the spec says? Hunt for defects in the three passes below. Each finding carries a failure scenario: the input, state or platform that sets it off, and the wrong result that follows.
+  - **Each hunk**, read with the whole function around it: for every changed line, ask what input, state, timing or platform makes it wrong. Look for a wrong or inverted condition, a bound off by one, an empty or missing value, a swallowed error, a copied line that kept the wrong variable.
+  - **Each removed line**: name what it guaranteed (a guard, a validation, an error path, a test), then find where the new code guarantees it again. A guarantee with no new home is a finding.
+  - **Each changed function**: search for its callers and check every one against the new behaviour: a new precondition, a different return value, a new failure, a changed order of effects.
+
+  Check a claim the pull request makes about behaviour ("without this the script fails silently") the same way, by running or tracing it; a false claim is a finding. Report a defect that predates the change as pre-existing, and fix it only when the pull request set out to. This axis is never skipped. Done when every hunk, removed line and changed function has been through its pass.
 - **Standards**: does the change follow how this repo says code should be written? Search the repo for every file that documents how code should be written; `CONTRIBUTING.md` and `CODING_STANDARDS.md` must be on the list when they exist. Cite the rule for each finding, and skip anything tooling already enforces. On top of what the repo documents, check the diff for the smells below, from Martin Fowler's *Refactoring* (chapter 3), so the axis has something to hold the code to even when the repo documents nothing. Each is a judgement call, reported as "possible Feature Envy", never as a hard violation, and a documented repo standard that endorses something on the list wins:
   - **Mysterious Name**: a name that does not reveal what the thing does or holds. → Rename it; if no honest name comes, the design is murky.
   - **Duplicated Code**: the same logic shape in more than one hunk or file. → Extract the shared shape and call it from both.
@@ -97,7 +103,7 @@ The mode (see Arguments) says which of these steps run; without one, all of them
   - **Middle Man**: a class or function that mostly delegates onward. → Cut it and call the real target.
   - **Refused Bequest**: a subclass that ignores or overrides most of what it inherits. → Drop the inheritance for composition.
 
-Report the axes apart and never rerank across them: code that follows every standard can still build the wrong thing, and code that does exactly what was asked can still break the repo's conventions. Close each pull request's review with one line per axis: how many findings it has and the worst of them, never one winner across both. Where the harness can run sub-agents, run one per axis so neither colours the other.
+Report the axes apart and never rerank across them: code that follows every standard can still build the wrong thing, code that does exactly what was asked can still break the repo's conventions, and code that does both can still fail on an input nobody tried. Close each pull request's review with one line per axis: how many findings it has and the worst of them, never one winner across them. Where the harness can run sub-agents, run one per axis so neither colours the other.
 
 ## Stops
 
@@ -109,4 +115,4 @@ Stop and ask the user, rather than working around it, when:
 - the harness refuses `gh pr merge`: give the user the command to run, and offer the permission rule as described above, rather than merging some other way;
 - a fix would change behaviour the pull request did not set out to change.
 
-The two-axis review and the way conflicts are resolved are adapted from `code-review` and `resolving-merge-conflicts` in [mattpocock/skills](https://github.com/mattpocock/skills) (MIT); the smell list follows Martin Fowler's *Refactoring*, chapter 3. The text here is written for this collection.
+The spec and standards axes and the way conflicts are resolved are adapted from `code-review` and `resolving-merge-conflicts` in [mattpocock/skills](https://github.com/mattpocock/skills) (MIT); the smell list follows Martin Fowler's *Refactoring*, chapter 3. The text here is written for this collection.
