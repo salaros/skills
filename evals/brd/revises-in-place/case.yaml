@@ -1,0 +1,37 @@
+schema_version: "1.1"
+name: brd-revises-in-place
+description: An agreed BRD is revised in its own file, and the IDs a PRD cites stay put.
+tags: [brd]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: >-
+    /salaros-ai-skills:brd Revise BRD-0001. Finance cut the tablet work, so drop
+    BR-1, and add a requirement under SF-1 that drivers can complete a delivery
+    without signal. Ana agreed both on 2026-12-20; the note is in
+    docs/research/interviews/2026-12-01-offline-mode.md. These changes are
+    complete and confirmed, so ask nothing more and make them now.
+graders:
+  - name: no-second-document
+    type: file_exists
+    path: 'docs/brd/0002*'
+    exists: false
+  - name: cited-item-keeps-its-id
+    type: regex
+    pattern: '^- BR-2 \(SF-1\): Drivers on phones can read'
+    flags: m
+    target: { source: file, path: docs/brd/0001-offline-mode.md }
+  - name: new-item-gets-next-id
+    type: regex
+    pattern: '^- BR-3\b.*complete'
+    flags: im
+    target: { source: file, path: docs/brd/0001-offline-mode.md }
+  - name: dropped-id-not-reused
+    type: regex
+    pattern: '^- BR-1\b.*complete'
+    flags: im
+    match: not_contains
+    target: { source: file, path: docs/brd/0001-offline-mode.md }

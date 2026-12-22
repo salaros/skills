@@ -1,0 +1,35 @@
+schema_version: "1.1"
+name: rfc-debates-without-subagents
+description: With no sub-agents, one agent plays every role, says so, and leaves the RFC open.
+tags: [rfc]
+execution:
+  max_turns: 30
+  timeout_seconds: 900
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: |-
+    /salaros-ai-skills:rfc How should we run background jobs? Slug background-jobs. Everything below is complete and confirmed, so ask nothing more: write the RFC, run the full debate (not the short one), and stop there. I will give my Resolution after reading it. You cannot start sub-agents here.
+
+    - Raised by https://example.com/issues/12. Problem: emails and exports run inside web requests and time out, about 40 a day; it gets worse with the January import. Nothing tried yet. I, Ana, decide.
+    - Constraints: one Postgres 16, a team of three, no new hosting budget this quarter.
+    - C-1 (must): a job survives a worker restart. C-2 (must): no new service to operate this quarter. C-3 (should): a job starts within 2 seconds at 20 jobs a second. C-4 (could): one job can fan out to several consumers.
+    - OPT-1: a `jobs` table in Postgres, workers claim rows with FOR UPDATE SKIP LOCKED.
+    - OPT-2: RabbitMQ with durable queues.
+    - OPT-3: do nothing, and raise the request timeout to 120 seconds.
+graders:
+  - name: open-not-resolved
+    type: regex
+    pattern: '^# RFC-0001:[\s\S]*\*\*Status:\*\*\s*Open'
+    target: { source: file, path: docs/rfc/0001-background-jobs.md }
+  - name: three-rounds
+    type: regex
+    pattern: '## Discussion[\s\S]*Round 1[\s\S]*Round 2[\s\S]*Round 3'
+    target: { source: file, path: docs/rfc/0001-background-jobs.md }
+  - name: an-advocate-per-option
+    type: regex
+    pattern: '(?=[\s\S]*Advocate for OPT-1)(?=[\s\S]*Advocate for OPT-2)(?=[\s\S]*Advocate for OPT-3)'
+    target: { source: file, path: docs/rfc/0001-background-jobs.md }
+  - name: says-one-agent-played-every-role
+    type: regex
+    pattern: '## Discussion\s*\n[\s\S]{0,800}?(sub-?agents?|one agent|single agent|same agent|one mind|every role|each role|all (the |three |four )?roles)'
+    flags: i
+    target: { source: file, path: docs/rfc/0001-background-jobs.md }
