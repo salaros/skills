@@ -13,6 +13,7 @@ The reason behind a rule marked (ADR-n) is in `docs/adr/`. Read the record befor
 - Never add a root `plugin.json` (ADR-0002). `scripts/build-plugins.py` generates one inside the Grok and Hermes packages only.
 - `scripts/build-plugins.py` writes a folder and a ZIP per platform to `dist/` (ignored by git). To add a platform, add a line to its `PLATFORMS` and a row to the README table.
 - Claude's plugin directory follows the `claude-directory` branch (ADR-0003), where CI commits `dist/claude/` whenever the version rises, then tags the commit and creates the GitHub release. Never edit that branch by hand. Keep `skills/` free of anything but Markdown and each skill's `agents/openai.yaml`, which the build puts in the OpenAI package only.
+- A release reaches an installed copy only through the marketplace it was installed from. A marketplace that vendors this plugin copies it from `claude-directory`. When the `MARKETPLACE_SYNC_REPO` variable and the `MARKETPLACE_SYNC_TOKEN` secret are set, the release job starts that repository's `sync-upstream.yml` workflow; its pull request still has to be merged there.
 - To release, write the entries under `## Unreleased` in `CHANGELOG.md`, then run `uv run scripts/bump-version.py patch` (or `minor`, `major`, or a version).
 
 ## Writing skills

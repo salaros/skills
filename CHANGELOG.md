@@ -4,6 +4,9 @@ What changed in each release of `salaros-ai-skills`. Releases before 2.5.0 are i
 
 ## Unreleased
 
+- `pr-sweep` takes `--repo owner/name` to sweep another repository's pull requests, and its refusals name the repository the arguments were checked against.
+- `pr-sweep` no longer asks about a merge permission rule before the sweep: it runs the merge and offers the rule only if the harness refuses it.
+
 ## 2.5.1 - 2026-12-21
 
 - The document skills and `discovery-interviews` keep their templates in files beside `SKILL.md`, read only when a document is written.
