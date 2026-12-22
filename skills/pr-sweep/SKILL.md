@@ -1,7 +1,7 @@
 ---
 name: pr-sweep
 description: Take the open pull requests through to merged -- review each on two axes, fix what the review finds and what reviewers left unresolved, bring it up to date with its base, and merge it once its checks pass. Use whenever the user talks about reviewing, fixing, merging or sweeping pull requests, or right after opening a pull request.
-argument-hint: "[review|fix|merge|land] [all|<number>...] [--method merge|squash|rebase] [--keep-branch]"
+argument-hint: "[review|fix|merge|land] [all|<number>...] [--repo owner/name] [--method merge|squash|rebase] [--keep-branch]"
 ---
 
 # PR sweep
@@ -12,7 +12,7 @@ Takes each open pull request from "opened" to "merged": reviewed, fixed, up to d
 
 Ask only when the scope is unclear: the user mentions pull requests without saying which ones or whether to merge them, or you have just opened a pull request yourself and nobody has asked for a merge. Then list the open pull requests (step 1's command) and offer "all of them" first, then each one on its own, then "not now". A "not now" holds for the session. Ask through the harness's question tool; if there is none, ask in plain text and wait for the answer.
 
-Works through the GitHub CLI, `gh`. A repository hosted elsewhere, or a `gh` that is missing or not signed in (`gh auth status`), gets a sentence saying so and no sweep. Check this before asking the user anything, including the merge permission below; a session with no shell to run `gh` in counts as missing.
+Works through the GitHub CLI, `gh`. A repository hosted elsewhere, or a `gh` that is missing or not signed in (`gh auth status`), gets a sentence saying so and no sweep. Check this before asking the user anything; a session with no shell to run `gh` in counts as missing.
 
 ## Arguments
 
@@ -22,6 +22,7 @@ Arguments come after the skill's command, in any order: `/salaros-ai-skills:pr-s
 | --- | --- | --- | --- |
 | mode | `review`, `fix`, `merge`, `land` | `merge` | How far each pull request goes (below). |
 | pull requests | `all`, or numbers (`12` or `#12`) | the one the user named, else ask | Which open pull requests to sweep. |
+| `--repo` | `owner/name` | the repository the user named, else the working directory's | The GitHub repository the pull requests belong to. |
 | `--method` | `merge`, `squash`, `rebase` | the repository's (step 3.7) | The merge method, if the repository allows it. |
 | `--keep-branch` | none | off | Skip Clean up (step 3.8). |
 
@@ -30,23 +31,27 @@ Arguments come after the skill's command, in any order: `/salaros-ai-skills:pr-s
 - `merge`: the whole sweep.
 - `land`: for a pull request already reviewed. Skip steps 3.2 to 3.5, wait for the checks on its current head, merge at that head and clean up. Its current head is what gets merged, so use `merge` when anything on it has not been reviewed.
 
-**Validate before doing anything.** Read every argument first. Stop, and do nothing else, when one is not in the table, two modes are given, a number is not an open pull request in this repository, `--method` has no value or an unknown one, `--method` names a method the repository does not allow, or `--method` or `--keep-branch` comes with `review` or `fix`, which merge nothing. Reply with the argument at fault, what was expected and this usage line:
+**The repository.** Settle it before anything else, since every number means a pull request in it: `--repo` when given, else one the user named in this conversation, else the one `gh repo view --json nameWithOwner` reports for the working directory. When none of these settles it (no `--repo`, nothing named, and the working directory is not a GitHub clone, or the session has been working across several repositories), ask which one, once, before validating. Pass `--repo <owner/name>` to every `gh` call, and write the owner and name out in `gh api` paths, whose `{owner}/{repo}` placeholders read the working directory. The steps that touch files (3.1, 3.2, 3.5, local clean-up in 3.8, and 4) need a clone of that repository: when the working directory is not one, `review` reads the diff with `gh pr diff <n> --repo <owner/name>`, `land` merges and deletes the branch on GitHub only, and `fix` and `merge` stop before step 3 and ask the user for the path of a clone.
+
+**Validate before doing anything.** Read every argument first. Stop, and do nothing else, when one is not in the table, two modes are given, `--repo` has no value or one that is not `owner/name`, a number is not an open pull request in the repository, `--method` has no value or an unknown one, `--method` names a method the repository does not allow, or `--method` or `--keep-branch` comes with `review` or `fix`, which merge nothing. Reply with the argument at fault, what was expected, the repository the arguments were checked against (so a wrong repository shows at once, and `--repo` can name the right one), and this usage line:
 
 ```text
-pr-sweep [review|fix|merge|land] [all|<number>...] [--method merge|squash|rebase] [--keep-branch]
+pr-sweep [review|fix|merge|land] [all|<number>...] [--repo owner/name] [--method merge|squash|rebase] [--keep-branch]
 ```
 
 Never guess what a typo meant: a sweep that merges is not the place for a best guess. Valid arguments are the user's yes for exactly what they name, so ask nothing further about scope.
 
 ## Permission to merge
 
-A harness may refuse `gh pr merge` from an agent: Claude Code's auto mode does unless a permission rule allows it. Before the sweep starts, look for `Bash(gh pr merge:*)` under `permissions.allow` in `.claude/settings.json` and `.claude/settings.local.json`. When neither holds it and the harness is Claude Code, ask the user which to do, explaining each choice:
+Ask nothing about permissions up front. Whether a harness lets an agent run `gh pr merge` depends on more than the clone's settings files: a rule in the user's own or managed settings, the permission mode, or a harness that simply asks the user at the call. Reading `.claude/settings*.json` cannot tell, so run the merge when step 3.7 reaches it. A prompt the harness shows the user for that call is their decision: a no there is a no for that pull request, and the sweep moves on without offering a rule.
+
+Only when the harness itself refuses the call (Claude Code's auto mode does unless a permission rule allows it), give the user the `gh pr merge` command to run by hand and, once per session, ask which of these to do, explaining each choice:
 
 - **This clone only** (recommended): add the rule to `.claude/settings.local.json`. Agents may then merge pull requests in this checkout without a prompt, for this user only. The file is normally git-ignored, so nobody else's agent gains the right, and the user can delete the line at any time to take it back.
 - **Everyone**: add the rule to `.claude/settings.json`. The file is committed, so once the change lands every collaborator's agent may merge without a prompt. Worth it only when the team has agreed that agents merge, and branch protection still applies to every merge.
 - **No**: write nothing. Every step up to the merge still runs, and the sweep stops at each merge, gives the user the `gh pr merge` command to run by hand, and moves on.
 
-On a yes, add only `Bash(gh pr merge:*)` to the chosen file's `permissions.allow`, keeping what the list already holds. Claude Code asks the user before any write to those files, so expect that prompt. Allow nothing wider: `git push` and the read-only `gh` calls already run, and a blanket `Bash(gh:*)` would also let an agent close issues or edit repository settings. Another harness with its own permission file gets the equivalent single rule on the same choice; one without, and a user who answers "no", get the stop at each merge.
+The answer holds for the rest of the session; with a rule added, retry the refused merge. On a yes, add only `Bash(gh pr merge:*)` to the chosen file's `permissions.allow`, keeping what the list already holds. Claude Code asks the user before any write to those files, so expect that prompt. Allow nothing wider: `git push` and the read-only `gh` calls already run, and a blanket `Bash(gh:*)` would also let an agent close issues or edit repository settings. Another harness with its own permission file gets the equivalent single rule on the same choice; one without, and a user who answers "no", get the stop at each merge.
 
 ## Steps
 
