@@ -31,7 +31,7 @@ Ask each round through the harness's question tool where it holds the round, wit
 1. **Find what it refines.** Where the project has a PRD, its quality goals (`NFR-n` lines, or whatever the project calls them) are in the user's words ("search feels instant"); each becomes one or more `TR-n` with a number. With no PRD behind the work, the source is whatever forced it: an incident, a vendor's end-of-life notice, an audit finding, an architecture review. Done when every input has a reference you can put on the `**Derived from:**` line.
 2. **Interview** the user in rounds (see Interviewing), walking the categories below: for each, does anything apply, what is the target, how is it measured, what happens when it is missed. Done when every category is either filled or marked not applicable with a reason.
 3. **Draft** `docs/trd/NNNN-<slug>.md`, numbered after the highest existing file, with the template (see Template). Done when every `TR-n` has a target, a measurement and a priority.
-4. **Confirm** with the user. Done when they say the document is agreed and the project's docs checker passes, if it has one; then set `Status` to `Agreed`.
+4. **Confirm** with the user, and set `Status` to `Agreed` once they say the document is agreed. Done when the status is set and the project's docs checker passes, if it has one.
 5. **Hand off.** Tell the user what cites the `TR-n` items next, as `TRD-NNNN/TR-n`: the next requirements stage (such as EARS "shall" statements, if the project writes them) or the SPEC. A requirement with more than one viable way to meet it is a candidate for an RFC. Done when your reply names the next document and any RFC candidates.
 
 ## Categories

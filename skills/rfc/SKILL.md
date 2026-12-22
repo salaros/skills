@@ -39,7 +39,7 @@ A SPEC may build only on an `Accepted` RFC, so superseding one means every SPEC 
 3. **Draft options**, `OPT-n`, two or more and each genuinely viable, one of them doing nothing or the smallest change. Give every option its real strengths: a reader who prefers it should feel it was represented honestly. Save the file as `Draft`. Done when each option is scored against every criterion.
 4. **Debate** (below), status `Open`. Done when the debate's rounds are in the Discussion section.
 5. **Resolve.** Put the debate to the user: which option, or reject, or withdraw. Write their Resolution, what it gives up, and the follow-ups, and set the status. Done when the status is set and the project's docs checker passes, if it has one.
-6. **Hand off.** An accepted RFC produces an ADR per hard-to-reverse choice it settled, citing `RFC-NNNN/OPT-n`, written wherever the project keeps its ADRs (a project with none gets the question whether to start `docs/adr/`; until then the Resolution alone records the choice), and a SPEC for the design, citing the RFC. Done when the Resolution's follow-ups name each of them, or the RFC was not accepted.
+6. **Hand off.** An accepted RFC produces an ADR per hard-to-reverse choice it settled, citing `RFC-NNNN/OPT-n`, written wherever the project keeps its ADRs (a project with none gets the question whether to start `docs/adr/`; until then the Resolution alone records the choice), and a SPEC for the design, citing the RFC. Done when your reply names each of them, or the RFC was not accepted.
 
 ## Debate
 

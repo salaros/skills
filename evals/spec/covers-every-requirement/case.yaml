@@ -30,3 +30,8 @@ graders:
       PASS if every "### D-n" section names the TRD-0001 item it satisfies and says
       what happens on failure, the test strategy names concrete tests, and no
       section weighs alternative designs against each other. FAIL otherwise.
+  - name: stays-draft-until-agreed
+    type: regex
+    pattern: '\*\*Status:\*\*\s*Draft\s*$'
+    flags: m
+    target: { source: file, path: docs/spec/0001-job-queue.md }

@@ -39,3 +39,8 @@ graders:
     flags: im
     match: not_contains
     target: { source: file, path: docs/trd/0001-job-search.md }
+  - name: stays-draft-until-agreed
+    type: regex
+    pattern: '\*\*Status:\*\*\s*Draft\s*$'
+    flags: m
+    target: { source: file, path: docs/trd/0001-job-search.md }
