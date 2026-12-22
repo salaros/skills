@@ -1,0 +1,37 @@
+schema_version: "1.1"
+name: trd-revises-in-place
+description: An agreed TRD is revised in its own file, and the IDs a SPEC cites stay put.
+tags: [trd]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 25
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: >-
+    /salaros-ai-skills:trd Revise TRD-0001. The incident review on 2026-12-18
+    moved the p95 target from 200 ms to 300 ms at the same load, as
+    docs/incidents/2026-11-03-search.md now says. Also add an operability
+    requirement: an alert when p95 stays above 600 ms for 5 minutes, checked by
+    an alert test, should. No other category changes. These changes are complete
+    and confirmed, so ask nothing more and make them now.
+graders:
+  - name: no-second-document
+    type: file_exists
+    path: 'docs/trd/0002*'
+    exists: false
+  - name: target-changed-in-place
+    type: regex
+    pattern: '^\|\s*TR-1\s*\|.*300\s*ms'
+    flags: m
+    target: { source: file, path: docs/trd/0001-job-search.md }
+  - name: cited-item-keeps-its-id
+    type: regex
+    pattern: '^\|\s*TR-2\s*\|.*99\.9'
+    flags: m
+    target: { source: file, path: docs/trd/0001-job-search.md }
+  - name: new-item-gets-next-id
+    type: regex
+    pattern: '^\|\s*TR-3\s*\|.*600\s*ms'
+    flags: m
+    target: { source: file, path: docs/trd/0001-job-search.md }

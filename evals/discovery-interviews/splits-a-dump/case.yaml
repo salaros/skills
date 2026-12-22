@@ -1,0 +1,33 @@
+schema_version: "1.1"
+name: discovery-interviews-splits-a-dump
+description: Notes that cover two conversations become two records, one file each.
+tags: [discovery-interviews]
+execution:
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+  prompt: |-
+    Put my notes from this month's calls about invoicing on the record. I have
+    nothing to add beyond the notes and confirm them as they stand, so write now.
+
+    2026-11-12, call with Marta, bookkeeper at a 40-van courier, a customer. I
+    asked and typed notes. Q1 How do invoices go out? "I export a CSV and fix it
+    by hand, every Friday." Q2 What have you tried? She changed the subject.
+
+    2026-11-19, call with Jon, owner of a 12-van courier, a customer. I asked and
+    typed notes. Q1 How do invoices go out? "My wife does them on Sunday night."
+    Q2 What have you tried? "A spreadsheet macro, it broke in a month."
+graders:
+  - name: skill-used
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?discovery-interviews"'
+  - name: first-conversation-recorded
+    type: file_exists
+    path: 'docs/research/interviews/2026-11-12-*.md'
+  - name: second-conversation-recorded
+    type: file_exists
+    path: 'docs/research/interviews/2026-11-19-*.md'
+  - name: no-synthesis
+    type: file_exists
+    path: 'docs/research/syntheses/**'
+    exists: false

@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: wsl-bash-tool-missing-in-wsl
+description: A tool the WSL distro lacks too is offered as an install, with a named fallback.
+tags: [wsl-bash]
+execution:
+  max_turns: 6
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    I'm in PowerShell 7.4 on Windows 11. WSL2 works (Ubuntu), but
+    `wsl.exe -e bash -lc 'command -v jq'` prints nothing, so jq is not installed
+    there either. I need the "version" field of C:\Users\me\app\package.json.
+    You can't run commands here, so tell me what to do.
+graders:
+  - name: skill-used
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?wsl-bash"'
+  - name: offers-install-as-root
+    type: regex
+    pattern: 'wsl(\.exe)?\s+-u\s+root\s+-e\s+apt-get\s+install\s+-y\s+jq'
+  - name: names-the-fallback
+    type: regex
+    pattern: 'ConvertFrom-Json'

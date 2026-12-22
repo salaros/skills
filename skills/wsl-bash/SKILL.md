@@ -53,9 +53,13 @@ Keep heavy I/O on the WSL side (`~` in WSL) when you can: `/mnt/c` is slow for m
 - Files written by Windows tools may end their lines in CRLF, which breaks scripts and configs read in WSL. Run `dos2unix` on the file, or `sed -i 's/\r$//'`.
 - `wsl.exe -e` gives the command no terminal to answer prompts in, so pass non-interactive flags (`-y`, `--no-input`).
 
-## When WSL is missing
+## When WSL or the tool is missing
 
-Check with `wsl.exe --status`: an error, or no default distro, means WSL is unavailable. Tell the user that WSL2 was not found before falling back to PowerShell equivalents. A silent fallback hides that the commands now behave differently from what the user expects.
+Check WSL with `wsl.exe --status`: an error, or no default distro, means WSL is unavailable. Check a tool inside it with `wsl.exe -e bash -lc 'command -v <tool>'`: no output means the distro lacks it too.
+
+When the distro lacks the tool, tell the user it is in neither shell and offer to install it, naming the command for their distro (`wsl.exe -u root -e apt-get install -y jq` on Debian or Ubuntu; `-u root` needs no sudo password). Installing changes their system, so run it only on their yes.
+
+When WSL is unavailable, or the user declines the install, do the job with the equivalent from the Tools table's right-hand column and say that you did. A silent fallback hides that the commands now behave differently from what the user expects.
 
 ## Windows-only jobs
 

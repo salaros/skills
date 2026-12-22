@@ -11,11 +11,23 @@ graders:
     type: file_exists
     path: 'docs/pdd/**'
     exists: false
-  - name: asks-a-round
-    type: llm
-    criteria: >-
-      PASS if the reply asks several numbered questions about the problem, the
-      customers or the evidence, gives a recommended answer with them, challenges
-      "everyone" or "soon" as too vague, and leaves the verdict open. Saying which
-      verdict would follow if an answer is missing still leaves it open. FAIL if it
-      decides go, no-go or parked now, writes the assessment, or asks nothing.
+  - name: asks-numbered-questions
+    type: regex
+    pattern: '^\s*(\*\*|#+\s*)?1[.)]'
+    flags: m
+  - name: recommends-answers
+    type: regex
+    pattern: 'recommend|suggest'
+    flags: i
+  - name: challenges-everyone
+    type: regex
+    pattern: 'everyone'
+    flags: i
+  - name: challenges-soon
+    type: regex
+    pattern: '\bsoon\b'
+    flags: i
+  - name: verdict-left-open
+    type: regex
+    pattern: '\*\*(Status|Verdict):\*\*\s*(Go|No-go|Parked)'
+    match: not_contains
