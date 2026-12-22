@@ -62,6 +62,7 @@ jobs:
           commit=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "Release $version")
           git push origin "$commit:refs/heads/$BRANCH"
       - name: Tag the commit and create the GitHub release, unless it exists
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -73,3 +74,18 @@ jobs:
           fi
           awk -v version="$VERSION" '/^## / { on = ($2 == version); next } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           gh release create "$VERSION" dist/*.zip --target "$GITHUB_SHA" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          echo "created=true" >> "$GITHUB_OUTPUT"
+      - name: Start the sync of a marketplace that vendors this plugin, if one is configured
+        if: steps.release.outputs.created == 'true'
+        env:
+          SYNC_REPO: ${{ vars.MARKETPLACE_SYNC_REPO }}
+          GH_TOKEN: ${{ secrets.MARKETPLACE_SYNC_TOKEN }}
+        run: |
+          # Without this the marketplace waits for its own nightly sync.
+          if [ -z "$SYNC_REPO" ] || [ -z "$GH_TOKEN" ]; then
+            echo "MARKETPLACE_SYNC_REPO or MARKETPLACE_SYNC_TOKEN is not set: nothing to start."
+            exit 0
+          fi
+          # The release is already out, so a refused token warns instead of failing the job.
+          gh workflow run sync-upstream.yml --repo "$SYNC_REPO" \
+            || echo "::warning::Could not start sync-upstream.yml in the marketplace repository."
