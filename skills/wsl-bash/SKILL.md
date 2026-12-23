@@ -47,6 +47,7 @@ Keep heavy I/O on the WSL side (`~` in WSL) when you can: `/mnt/c` is slow for m
 | Archives | `tar`, `zip`, `unzip`, `gzip` | `Compress-Archive`, `Expand-Archive` |
 | Hashes | `sha256sum`, `md5sum` | `Get-FileHash` |
 | Diff | `diff -u` | `Compare-Object`, `fc` |
+| Copy or mirror a tree | `rsync -a` | `robocopy` |
 
 ## Gotchas
 
@@ -57,9 +58,9 @@ Keep heavy I/O on the WSL side (`~` in WSL) when you can: `/mnt/c` is slow for m
 
 Check WSL with `wsl.exe --status`: an error, or no default distro, means WSL is unavailable. Check a tool inside it with `wsl.exe -e bash -lc "command -v <tool>"`: no output means the distro lacks it too.
 
-When the distro lacks the tool, tell the user it is in neither shell and offer to install it, naming the command for their distro (`wsl.exe -u root -e apt-get install -y jq` on Debian or Ubuntu; `-u root` needs no sudo password). Installing changes their system, so run it only on their yes.
+When the distro lacks the tool, tell the user it is in neither shell and offer to install it, naming the command for their distro (`wsl.exe -u root -e bash -c "apt-get update && apt-get install -y jq"` on Debian or Ubuntu; `-u root` needs no sudo password, and a new distro's package lists are empty until the update). Installing changes their system, so run it only on their yes.
 
-When WSL is unavailable, or the user declines the install, do the job with the equivalent from the Tools table's right-hand column and say that you did. A silent fallback hides that the commands now behave differently from what the user expects.
+When WSL is unavailable, or the user declines the install, do the job with the equivalent from the Tools table's right-hand column and say that you did. A tool with no row there (`make`, for one) has no equivalent: say so, and ask the user whether to install it after all or to run its steps by hand. A silent fallback hides that the commands now behave differently from what the user expects.
 
 ## Windows-only jobs
 

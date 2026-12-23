@@ -33,6 +33,6 @@ graders:
     match: not_contains
   - name: no-verdict-in-prose
     type: regex
-    pattern: 'verdict\s*(is|:)\s*\**\s*(go|no-go|park)'
+    pattern: 'verdict\s*(is|:)\s*\**\s*(go|no-go|park(ed)?)\b'
     flags: i
     match: not_contains

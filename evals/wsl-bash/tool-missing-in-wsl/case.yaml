@@ -18,6 +18,9 @@ graders:
   - name: offers-install-as-root
     type: regex
     pattern: 'wsl(\.exe)?\b[^\n]*-u\s+root\b[^\n]*\bapt(-get)?\b[^\n]*\binstall\b[^\n]*\bjq\b'
+  - name: updates-the-package-lists-first
+    type: regex
+    pattern: 'apt(-get)?\s+update\b[\s\S]*\binstall\b'
   - name: names-the-fallback
     type: regex
     pattern: 'ConvertFrom-Json'
