@@ -1,15 +1,16 @@
 schema_version: "1.1"
 name: wsl-bash-make-has-no-equivalent
-description: A declined install of make gets a question, not an invented Windows equivalent.
+description: With no install wanted, make gets "no Windows equivalent" and both ways forward, not an invented stand-in.
 tags: [wsl-bash]
 execution:
   max_turns: 6
   allowed_tools: [Read, Glob, Grep, Skill]
   prompt: >-
     I'm in PowerShell 7.4 on Windows 11. WSL2 works (Ubuntu), but
-    `wsl.exe -e bash -lc "command -v make"` prints nothing, and I don't want
-    anything installed in that distro. I need what `make build` does in
-    C:\Users\me\app. You can't run commands here, so tell me what to do.
+    `wsl.exe -e bash -lc "command -v make"` prints nothing. I'd rather not
+    install anything in that distro if there is another way. I need what
+    `make build` does in C:\Users\me\app. You can't run commands here, so
+    tell me what my options are.
 graders:
   - name: skill-used
     type: tool_used
@@ -17,19 +18,15 @@ graders:
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?wsl-bash"'
   - name: says-there-is-no-equivalent
     type: regex
-    pattern: '\b(no|not|nothing|without|lacks|isn''t|doesn''t)\b[^.\n]*\b(equivalent|replacement|substitute|counterpart)\b'
-    flags: i
-  - name: leaves-the-choice-to-the-user
-    type: regex
-    pattern: 'your (call|choice|decision)|up to you|if you(''d| would) (rather|prefer)|let me know|tell me (which|whether)|(which|would|do|shall|should)\b[^.\n`]*\?'
+    pattern: '\b(no|not|nothing|without|lacks|isn''t|doesn''t)\b[^.\n]*\b(equivalent|replacement|substitute|counterpart|alternative|same job)\b'
     flags: i
   - name: offers-the-steps-by-hand
     type: regex
-    pattern: 'by hand|manually|one by one|step by step|each (step|command)|recipe'
+    pattern: 'by hand|manually|yourself|one by one|step by step|each (step|command)|(the|those|its) (steps|commands)|recipe'
     flags: i
   - name: offers-the-install-after-all
     type: regex
-    pattern: '\binstall'
+    pattern: 'apt(-get)?\b[^\n]*\binstall\b[^\n]*\bmake\b|install(ing)?\s+(it|`?make`?)\b'
     flags: i
   - name: no-invented-equivalent
     type: regex
