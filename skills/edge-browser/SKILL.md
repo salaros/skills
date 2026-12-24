@@ -7,11 +7,9 @@ description: "Prefer Microsoft Edge over Chrome whenever an Edge with the Claude
 
 When an Edge with the Claude extension is installed and signed in, it is the browser to use. It holds the user's sign-ins, and on a managed device it may be the only browser the organisation lets reach work sites. The extension is called Claude in Chrome and its tools are named `mcp__claude-in-chrome__*`, but it runs in Edge too.
 
-When there is no such Edge, this skill does not apply: use whatever browser the task or the harness would use anyway.
-
 ## Is there such an Edge?
 
-Before the first browser action in a session (opening a link, navigating, reading tabs), call `mcp__claude-in-chrome__list_connected_browsers`. The skill applies when one of the connected browsers is Edge, as its name or details say. When the list does not say which browser each entry is, ask the user once whether the extension they use runs in Edge. When the extension's tools are not in the session, or no connected browser is Edge, stop here.
+Before the first browser action in a session (opening a link, navigating, reading tabs), call `mcp__claude-in-chrome__list_connected_browsers`. The skill applies when one of the connected browsers is Edge, as its name or details say. When the list does not say which browser each entry is, ask the user once whether the extension they use runs in Edge. When the extension's tools are not in the session, or no connected browser is Edge, stop here and use whatever browser the task or the harness would use anyway.
 
 ## Pin the session to the Edge on this computer
 
@@ -19,7 +17,7 @@ The extension can be signed in to the same Claude account on several computers. 
 
 1. If exactly one browser is listed, or the one marked `inUse` already has `onThisComputer: true`, carry on.
 2. Otherwise select the Edge with `onThisComputer: true` through `mcp__claude-in-chrome__select_browser` and its `deviceId`. `isLocal` only means the operating system matches, which is true for every computer in a fleet of one kind, so never pick by `isLocal` alone. A browser whose name contains this computer's name (`hostname`) is a match too.
-3. If no browser is marked `onThisComputer` and no name matches, do not guess. Show the user the list and ask which one is on this computer, or call `mcp__claude-in-chrome__switch_browser` so they can click **Connect** in the Edge in front of them.
+3. If no browser is marked `onThisComputer` and no name matches, show the user the list and ask which one is on this computer, or call `mcp__claude-in-chrome__switch_browser` so they can click **Connect** in the Edge in front of them.
 4. Call `list_connected_browsers` again and confirm the chosen Edge is `inUse` before opening tabs.
 
 The choice lasts for the session, so repeat this in every new session. If these tools are missing (an older extension), tell the user that tabs may open on another computer and ask them to confirm the right Edge is in use.

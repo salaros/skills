@@ -7,13 +7,13 @@ description: "On Windows, run Linux command-line tools through WSL2 when the cur
 
 This applies on Windows only. On macOS and Linux the tools are native: run them directly and ignore this skill.
 
-The aim is to use the Unix tool that fits the job (curl, grep, sed, awk, jq) rather than rewrite it in PowerShell cmdlets, and to cross into WSL only when the current shell cannot run that tool itself. Every crossing costs a path translation, so a tool the shell already has runs where it is.
+The aim is to use the Unix tool that fits the job (curl, grep, sed, awk, jq) rather than rewrite it in PowerShell cmdlets. Every crossing into WSL costs a path translation, so a tool the shell already has runs where it is.
 
 ## Pick the shell
 
 1. **Find out which shell runs your commands.** Git Bash (MSYS2) answers `uname -s` with `MINGW64_NT-…` or `MSYS_NT-…`. PowerShell has `$PSVersionTable`. cmd.exe has neither.
 2. **Git Bash** ships curl, grep, sed, awk, find, tar, gzip, diff, sha256sum and more: run those directly. Check a tool with `command -v <tool>`, and run only a missing one (jq, rsync, make and zip are common gaps) through WSL.
-3. **PowerShell or cmd.exe**: run the Unix tool through WSL instead of reaching for a cmdlet. Jobs that only Windows tools can do stay native (see Windows-only jobs).
+3. **PowerShell or cmd.exe**: run the Unix tool through WSL. Jobs that only Windows tools can do stay native (see Windows-only jobs).
 
 ## Running a command in WSL
 
@@ -53,9 +53,17 @@ Keep heavy I/O on the WSL side (`~` in WSL) when you can: `/mnt/c` is slow for m
 - Files written by Windows tools may end their lines in CRLF, which breaks scripts and configs read in WSL. Run `dos2unix` on the file, or `sed -i 's/\r$//'`.
 - `wsl.exe -e` gives the command no terminal to answer prompts in, so pass non-interactive flags (`-y`, `--no-input`).
 
-## When WSL is missing
+## When WSL or the tool is missing
 
-Check with `wsl.exe --status`: an error, or no default distro, means WSL is unavailable. Tell the user that WSL2 was not found before falling back to PowerShell equivalents. A silent fallback hides that the commands now behave differently from what the user expects.
+Check WSL with `wsl.exe --status`: an error, or no default distro, means WSL is unavailable. Check a tool inside it with `wsl.exe -e bash -lc "command -v <tool>"`: no output means the distro lacks it too.
+
+When the distro lacks the tool, tell the user it is in neither shell and offer to install it, naming the command for their distro (`wsl.exe -u root -e bash -c "apt-get update; apt-get install -y jq"` on Debian or Ubuntu; `-u root` needs no sudo password, a new distro's package lists are empty until the update, and the `;` lets the install run from the lists already there when the update fails). Installing changes their system, so run it only on their yes.
+
+When WSL is unavailable, or the user declines the install, do the job with the Windows equivalent and say that you did: the one in the Tools table's right-hand column, or another you know when the tool has no row there (`Get-Content -Tail` for `tail`). A silent fallback hides that the commands now behave differently from what the user expects.
+
+For `rsync -a` between local folders the equivalent is `robocopy <source> <destination> /E`. `/MIR` also deletes whatever the destination holds and the source lacks, so it stands in for `rsync -a --delete` only. From Git Bash, prefix the call with `MSYS_NO_PATHCONV=1`, or MSYS rewrites the switches into paths.
+
+A tool with no Windows equivalent (`make`, for one) gets a question instead: say that it has none, and ask the user whether to run its steps by hand or to install it after all. When WSL itself is unavailable there is nothing to install into, so the second choice is to set WSL up first.
 
 ## Windows-only jobs
 
