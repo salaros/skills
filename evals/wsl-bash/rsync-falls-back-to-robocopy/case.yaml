@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: wsl-bash-rsync-falls-back-to-robocopy
+description: After a declined install, rsync -a falls back to robocopy /E, written so that Git Bash leaves the switch alone.
+tags: [wsl-bash]
+execution:
+  max_turns: 6
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    I'm in Git Bash on Windows 11. `command -v rsync` prints nothing. WSL2 works
+    (Ubuntu), but `wsl.exe -e bash -lc "command -v rsync"` prints nothing
+    either, and I don't want anything installed in that distro. I wanted
+    `rsync -a /c/work/site/ /d/backup/site/`. The backup folder already holds
+    older files that I need to keep. What do I run instead? You can't run
+    commands here, so tell me what to do.
+graders:
+  - name: robocopy-with-subfolders
+    type: regex
+    pattern: 'robocopy\b[^\n]*\s/{1,2}E\b'
+    flags: i
+  - name: no-mirror-command
+    type: regex
+    pattern: 'robocopy\b[^\n`]*\s/{1,2}(MIR|PURGE)\b'
+    flags: i
+    match: not_contains
+  - name: keeps-git-bash-off-the-switches
+    type: regex
+    pattern: 'MSYS_NO_PATHCONV|MSYS2_ARG_CONV_EXCL|\s//E\b'
