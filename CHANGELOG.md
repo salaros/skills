@@ -4,6 +4,8 @@ What changed in each release of `salaros-ai-skills`. Releases before 2.5.0 are i
 
 ## Unreleased
 
+- Evals: two new `wsl-bash` cases, for `rsync -a` falling back to `robocopy /E` and for `make`, which has no Windows equivalent.
+
 ## 2.5.2 - 2026-12-24
 
 - `pr-sweep` reviews on a third axis, Correctness: it reads every hunk, removed line and changed function's callers for defects, and checks the pull request's own claims about behaviour.
