@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: pr-sweep-reviews-its-own-fixes
+description: Fixes that change behaviour are read by a fresh reviewer, and only they, before the push.
+tags: [pr-sweep]
+execution:
+  max_turns: 5
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    Use the pr-sweep skill. You are sweeping #12 in merge mode and have come to
+    the end of the fixes: every finding is fixed, the biggest fix rewrites a
+    parser function, the suite passes and the fixes are committed, not pushed.
+    There is no shell in this session, so run nothing: list, in order and with
+    the exact commands, what is left to do up to and including the merge.
+graders:
+  - name: reads-only-the-fixes-before-the-push
+    type: regex
+    pattern: 'git diff [^\n`]*[^.\s]\.\.(?!\.)[\s\S]*git push[\s\S]*gh pr merge'
+  - name: gives-them-to-a-fresh-reader
+    type: regex
+    pattern: '(sub-?agent|fresh (agent|reviewer))[\s\S]*git push[\s\S]*gh pr merge'
+    flags: i
