@@ -2,6 +2,8 @@ name: Check
 
 on:
   pull_request:
+    # `edited` reruns the checks when the description gains `Evals: none needed`.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches:
       - development
@@ -15,11 +17,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v6
       - run: uv run scripts/check-frontmatter.py
       - run: uv run scripts/check-manifests.py
       - run: uv run scripts/check-shared-sections.py
       - run: uv run scripts/check-evals.py
+      - name: A changed skill comes with a changed eval case
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE: origin/${{ github.base_ref }}
+        run: uv run scripts/check-skill-evals.py "$BASE"
       - run: uv run scripts/build-plugins.py
 
   publish-claude-directory:
@@ -78,7 +88,8 @@ jobs:
       - name: Start the sync of a marketplace that vendors this plugin, if one is configured
         if: steps.release.outputs.created == 'true'
         env:
-          SYNC_REPO: ${{ vars.MARKETPLACE_SYNC_REPO }}
+          # A secret, not a variable: the log prints a variable's value, and the repository may be private.
+          SYNC_REPO: ${{ secrets.MARKETPLACE_SYNC_REPO }}
           GH_TOKEN: ${{ secrets.MARKETPLACE_SYNC_TOKEN }}
         run: |
           # Without this the marketplace waits for its own nightly sync.
