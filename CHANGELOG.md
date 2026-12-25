@@ -9,6 +9,7 @@ What changed in each release of `salaros-ai-skills`. Releases before 2.5.0 are i
 - CI fails a pull request that changes a `SKILL.md` and none of that skill's eval cases, unless its description says `Evals: none needed`.
 - The release job reads the marketplace repository to sync from a secret, `MARKETPLACE_SYNC_REPO`, where it read a variable: the log printed the variable's value.
 - Evals: two new `wsl-bash` cases, for `rsync -a` falling back to `robocopy /E` and for `make`, which has no Windows equivalent.
+- `pr-sweep` has a fresh reviewer read its own fixes, and only them, before it pushes them, when they change more than wording. The skill only implied that review before, so a long session could merge fixes that nobody had read.
 
 ## 2.5.2 - 2026-12-24
 
