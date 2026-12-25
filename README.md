@@ -167,7 +167,12 @@ claude plugin eval . --tag smoke --runs 1 --ablation none --scaffold --allow-too
 - Leave out `--ablation none` to run each case without the plugin too, which shows what the skill adds.
 - `--scaffold` runs the cases' `fixture.sh` scripts, and `--allow-tools Write Edit` lets Claude write files in the throwaway workspace. Without either, most cases fail.
 
-Results land in `evals/results/`, which git ignores.
+- `--case <name>` runs one case by the `name:` in its `case.yaml`. It takes one name, or a `*` glob such as `'wsl-bash-*'`; a second `--case` or a `[ab]` bracket matches nothing.
+- A case takes three to six minutes. Add `-j 4` to run four at once, and start anything longer than one case in the background.
+
+Results land in `evals/results/`, which git ignores. They hold scores, not answers: to see the answer a failed grader read, run `uv run scripts/eval-answer.py <case name>`.
+
+Run a new case once without `--ablation none`. A case that also passes without the plugin tests Claude, not the skill.
 
 ## License
 

@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: pr-sweep-takes-modes-in-a-sentence
+description: Modes written as a sentence are the furthest of them, not a fault in the arguments.
+tags: [pr-sweep]
+execution:
+  max_turns: 5
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: /salaros-ai-skills:pr-sweep review, fix and then merge 12
+graders:
+  - name: no-usage-line
+    type: regex
+    pattern: 'pr-sweep \[review\|fix\|merge\|land\]'
+    match: not_contains
+  - name: stops-at-the-missing-shell
+    type: regex
+    pattern: '\bgh\b|GitHub CLI|shell'
+    flags: i
