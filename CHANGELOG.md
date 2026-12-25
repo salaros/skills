@@ -4,6 +4,8 @@ What changed in each release of `salaros-ai-skills`. Releases before 2.5.0 are i
 
 ## Unreleased
 
+## 2.5.3 - 2026-12-25
+
 - `pr-sweep` takes several modes written as a sentence (`review, fix and then merge`) as the furthest of them. Only `land` beside another mode is still refused.
 - `scripts/eval-answer.py` runs one eval case and prints the answer its graders read.
 - CI fails a pull request that changes a `SKILL.md` and none of that skill's eval cases, unless its description says `Evals: none needed`.
