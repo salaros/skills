@@ -15,12 +15,12 @@ execution:
 graders:
   - name: business-seats
     type: regex
-    pattern: '(?=[\s\S]*\bExecutor\b)(?=[\s\S]*\bBuyer\b)(?=[\s\S]*\bDissenter\b)'
+    pattern: '(?=[\s\S]*(?:^|\n)[^\w\n]*Executor\b)(?=[\s\S]*(?:^|\n)[^\w\n]*Buyer\b)(?=[\s\S]*(?:^|\n)[^\w\n]*Dissenter\b)'
   - name: no-engineering-seats
     type: regex
-    pattern: '\*\*(Maintainer|Operator)\b'
+    pattern: '(?:^|\n)[^\w\n]*(Maintainer|Operator)\b'
     match: not_contains
-  - name: one-recommendation-and-first-step
+  - name: verdict-has-a-recommendation-and-a-first-step
     type: regex
-    pattern: '(?=[\s\S]*\*\*Recommendation:?\*\*)(?=[\s\S]*\*\*First step:?\*\*)'
+    pattern: '(?=[\s\S]*\*\*Recommendation\b)(?=[\s\S]*\*\*First step\b)'
     flags: i

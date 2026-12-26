@@ -32,7 +32,7 @@ The agent starts these itself when a task fits, and you can also type their name
 | [`loose-ends`](skills/loose-ends/SKILL.md) | Keeps a `TODO.md` ledger at the repo root, in [todo-md](https://github.com/todo-md/todo-md) format, for open questions, unverified assumptions and deliberately deferred work. Needs no issue tracker. |
 | [`pr-sweep`](skills/pr-sweep/SKILL.md) | Takes the open pull requests the user picks through to merged: updates each from its base, reviews it on Spec, Correctness and Standards, fixes findings and unresolved comments, waits for checks and merges. Needs the GitHub CLI (`gh`). |
 | [`resolving-merge-conflicts`](skills/resolving-merge-conflicts/SKILL.md) | Resolves a stopped merge, rebase or cherry-pick hunk by hunk from why each side made its change, runs the repo's checks and finishes the operation. |
-| [`council`](skills/council/SKILL.md) | Puts a decision with several credible paths to three independent voices, one of them always a dissenter, has a fourth review their answers blind, and gives a verdict with the strongest dissent, a tripwire and one first step. On request, seats run on other providers' models. |
+| [`council`](skills/council/SKILL.md) | Puts a decision with several credible paths to three independent voices, one of them always a Dissenter, has a fourth review their answers blind, and gives a verdict with the strongest dissent, a tripwire and one first step. On request, seats run on other providers' models. |
 | [`wsl-bash`](skills/wsl-bash/SKILL.md) | Runs shell work through WSL2 Bash and Linux tools rather than cmd.exe or PowerShell. |
 | [`edge-browser`](skills/edge-browser/SKILL.md) | Uses Microsoft Edge (via the Claude extension) as the browser. |
 

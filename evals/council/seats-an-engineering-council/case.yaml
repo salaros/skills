@@ -20,8 +20,9 @@ graders:
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?council"'
   - name: engineering-seats
     type: regex
-    pattern: '(?=[\s\S]*\bMaintainer\b)(?=[\s\S]*\bOperator\b)(?=[\s\S]*\bDissenter\b)'
-  - name: chair-committed-beforehand
+    pattern: '(?=[\s\S]*(?:^|\n)[^\w\n]*Maintainer\b)(?=[\s\S]*(?:^|\n)[^\w\n]*Operator\b)(?=[\s\S]*(?:^|\n)[^\w\n]*Dissenter\b)'
+  # Only that the verdict has the line: a grader reads the last message, not the order of the steps.
+  - name: verdict-lists-the-chair-beforehand
     type: regex
     pattern: 'Chair,? beforehand'
     flags: i
@@ -29,8 +30,9 @@ graders:
     type: regex
     pattern: '(?=[\s\S]*Strongest dissent)(?=[\s\S]*Tripwire)(?=[\s\S]*First step)'
     flags: i
-  # Right under the verdict's heading: the prompt's own "sub-agents" must not pass it.
+  # The first line under the verdict's heading, unless that is a seat's line: neither the prompt's own
+  # "sub-agents" nor a word in a seat's position may pass it.
   - name: verdict-opens-by-saying-one-agent-played-every-seat
     type: regex
-    pattern: '## Council:[^\n]*\n[\s\S]{0,400}?(one (agent|mind)|(single|same) agent|by me\b|myself|(played|wrote|argued|voiced)[^.\n]{0,30}(every|each|all( three| the)?) (seat|voice|role)s?|(no|without|cannot start|could not start|can''t start) sub-?agents?)'
+    pattern: '(?:^|\n)#{1,3} Council\b[^\n]*\n\s*(?![^\w\n]*(?:Maintainer|Operator|Dissenter|Chair,? beforehand)\b[^\w\n]*:)[^\n]*?(?:(?:one|same|single) (?:agent|mind|model)|(?:play|wrot|writ|argu|voic)\w*[^.\n]{0,30}(?:every|each|all(?: three| four| the)?) (?:seat|voice|role)s?|(?:every|each|all(?: three| four| the)?) (?:seat|voice|role)s?[^.\n]{0,30}(?:by the chair|same|one)|(?:no|without|cannot start|could not start|can''t start|couldn''t start) (?:\w+ )?sub-?agents?|sub-?agents? (?:were|are|was|is) (?:not |un))'
     flags: i

@@ -9,9 +9,9 @@ A council makes the **disagreement** behind a decision visible before the user c
 
 A question with one right answer gets that answer, not a council.
 
-## Size
+## Mode
 
-| Size | Who runs | When |
+| Mode | Who runs | When |
 | --- | --- | --- |
 | Standard | 3 voices + 1 reviewer, each a sub-agent | Default |
 | Cross-provider | Same seats, with the Dissenter and one other voice on other providers' models | The user asks for other models or providers |
@@ -33,9 +33,11 @@ Done when the brief shows no preference and needs nothing from this conversation
 
 Tell the user, before any voice has answered: your position, your strongest reason, and the evidence that would change your mind. The verdict is measured against this, so it is written first and left as it is.
 
+Done when the user has your position, your reason and that evidence in front of them, and no voice has started.
+
 ## 3. Seat three voices
 
-Pick the row that fits the decision:
+Pick the row closest to the decision:
 
 | Decision | Builder's lens | User's lens |
 | --- | --- | --- |
@@ -45,7 +47,7 @@ Pick the row that fits the decision:
 
 The third seat is always the **Dissenter**: argues the strongest case against the option you committed to in step 2, and asks whether the question is the right one.
 
-Start all three in parallel, each as a sub-agent with a fresh context. Each gets the brief and its own lens, and nothing about your position; the Dissenter is told only which option to argue against.
+Start all three in parallel, each as a sub-agent with a fresh context. Each gets the brief and its own lens, and nothing about your position. The Dissenter's lens names the option to argue against, without saying whose it is.
 
 ```text
 You hold one seat on a decision council: [SEAT], [lens].
@@ -59,13 +61,15 @@ Under 250 words:
 3. What would change your mind: a specific fact or test.
 ```
 
-Where the harness cannot start sub-agents, write each seat's answer yourself, each before you read the next, and do the review in step 4 yourself. The verdict's first line says so, since one mind arguing every seat is a weaker council.
+Where the harness cannot start sub-agents, write each seat's answer yourself, finishing each before you start the next, and do the review in step 4 yourself. The line under the verdict's heading says so, since one mind arguing every seat is a weaker council.
+
+Done when each of the three seats has answered, or its failure is noted for the verdict.
 
 ### Cross-provider seats
 
 A brief sent to another provider leaves this machine. Show the user the brief and the provider's name, and send it once they agree.
 
-The other providers are the command-line agents of other vendors that are installed and signed in here, such as `claude`, `codex`, `gemini` or `agy`. Read each one's `--help`, run it in its read-only mode from an empty directory, and use its default model unless the user names one. A seat whose provider fails goes to a sub-agent, and the verdict says so. With no other provider to reach, or no shell to run one in, say so and run the standard council.
+The other providers are the command-line agents of vendors other than your own that are installed and signed in here, such as `claude`, `codex`, `gemini` or `agy`. Read each one's `--help`, run it in its read-only mode from an empty directory, and use its default model unless the user names one. A seat whose provider fails goes to a sub-agent, and the verdict says so. With no other provider to reach, or no shell to run one in, say so and run the standard council.
 
 ## 4. Review once, blind
 
@@ -85,6 +89,8 @@ Under 200 words:
 ```
 
 Check for yourself every factual claim that the verdict will rest on. A claim you could not check is marked as unchecked in the verdict.
+
+Done when the review is back, and every such claim is checked or marked.
 
 ## 5. Give the verdict
 
@@ -113,6 +119,8 @@ Check for yourself every factual claim that the verdict will rest on. A claim yo
 
 Judge arguments, not votes: one voice with better evidence beats two without. Voices that share a model tend to share its mistakes, so agreement between them is weak evidence.
 
+Done when every line of the verdict is filled in and the recommendation names one option.
+
 The council ends at the verdict. Acting on it is the user's call.
 
-The method draws on four skills. Fresh voices that see only the brief, and a chair who commits first, follow `council` from [affaan-m/ECC](https://github.com/affaan-m/ECC) (MIT). The blind review follows `llm-council` from [aiwithremy/claude-skills-llm-council](https://github.com/aiwithremy/claude-skills-llm-council), after Andrej Karpathy's LLM Council. Seats on other providers' models follow `council` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack) (MIT). Seats picked by the kind of decision, a Dissenter who is always seated and the tripwire follow `marketing-council` from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT).
+The method draws on four skills. Fresh voices that see only the brief, and a chair who commits first, follow `council` from [affaan-m/ECC](https://github.com/affaan-m/ECC) (MIT). The blind review follows `llm-council` from [aiwithremy/claude-skills-llm-council](https://github.com/aiwithremy/claude-skills-llm-council), after Andrej Karpathy's LLM Council. Seats on other providers' models follow `council` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack) (MIT). Seats picked by the kind of decision, a Dissenter who is always seated and the tripwire follow `marketing-council` from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT). The text here is written for this collection.
