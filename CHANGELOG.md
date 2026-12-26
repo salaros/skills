@@ -4,6 +4,8 @@ What changed in each release of `salaros-ai-skills`. Releases before 2.5.0 are i
 
 ## Unreleased
 
+## 2.6.0 - 2026-12-26
+
 - New skill `council`: puts a decision to three independent voices picked by the kind of decision, one of them always a Dissenter, has a fourth review their answers blind, and gives a verdict that names the strongest dissent, a tripwire and one first step. On request, seats run on other providers' models.
 - Evals: two `council` cases, for the seats of an engineering decision and of a pricing one.
 
