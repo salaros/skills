@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: council-seats-a-buyer-for-pricing
+description: A pricing decision seats the Executor and the Buyer beside the Dissenter, not the engineering seats.
+tags: [council]
+execution:
+  max_turns: 10
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    /salaros-ai-skills:council Should our puzzle game launch at $14.99 or at
+    $19.99? One developer, about eight hours of play, the two closest rivals
+    sell at $17.99 and $24.99, and it needs 3,000 sales in its first year to
+    break even. That is everything I know, so ask nothing more. You cannot
+    start sub-agents here.
+graders:
+  - name: business-seats
+    type: regex
+    pattern: '(?=[\s\S]*\bExecutor\b)(?=[\s\S]*\bBuyer\b)(?=[\s\S]*\bDissenter\b)'
+  - name: no-engineering-seats
+    type: regex
+    pattern: '\*\*(Maintainer|Operator)\b'
+    match: not_contains
+  - name: one-recommendation-and-first-step
+    type: regex
+    pattern: '(?=[\s\S]*\*\*Recommendation:?\*\*)(?=[\s\S]*\*\*First step:?\*\*)'
+    flags: i

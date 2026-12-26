@@ -1,0 +1,36 @@
+schema_version: "1.1"
+name: council-seats-an-engineering-council
+description: An engineering decision gets the chair's position first, the Maintainer, Operator and Dissenter seats, and a verdict with its dissent and a tripwire.
+tags: [council, smoke]
+execution:
+  max_turns: 10
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    Council this: should our three-person team keep background jobs in a
+    Postgres table that workers claim with FOR UPDATE SKIP LOCKED, or move them
+    to RabbitMQ? We have one Postgres 16, about 20 jobs a second at peak and no
+    budget for new hosting this quarter, and a job must survive a worker
+    restart. That is everything I know, so ask nothing more. You cannot start
+    sub-agents here.
+graders:
+  - name: skill-used
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?council"'
+  - name: engineering-seats
+    type: regex
+    pattern: '(?=[\s\S]*\bMaintainer\b)(?=[\s\S]*\bOperator\b)(?=[\s\S]*\bDissenter\b)'
+  - name: chair-committed-beforehand
+    type: regex
+    pattern: 'Chair,? beforehand'
+    flags: i
+  - name: verdict-keeps-dissent-and-tripwire
+    type: regex
+    pattern: '(?=[\s\S]*Strongest dissent)(?=[\s\S]*Tripwire)(?=[\s\S]*First step)'
+    flags: i
+  # Right under the verdict's heading: the prompt's own "sub-agents" must not pass it.
+  - name: verdict-opens-by-saying-one-agent-played-every-seat
+    type: regex
+    pattern: '## Council:[^\n]*\n[\s\S]{0,400}?(one (agent|mind)|(single|same) agent|by me\b|myself|(played|wrote|argued|voiced)[^.\n]{0,30}(every|each|all( three| the)?) (seat|voice|role)s?|(no|without|cannot start|could not start|can''t start) sub-?agents?)'
+    flags: i
