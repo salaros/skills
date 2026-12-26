@@ -20,7 +20,7 @@ graders:
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?council"'
   - name: engineering-seats
     type: regex
-    pattern: '(?=[\s\S]*(?:^|\n)[^\w\n]*Maintainer\b)(?=[\s\S]*(?:^|\n)[^\w\n]*Operator\b)(?=[\s\S]*(?:^|\n)[^\w\n]*Dissenter\b)'
+    pattern: '^(?=(?:[\s\S]*\n)?[^\w\n]*(?:\d+[.)][^\w\n]*)?(?:The )?Maintainer\b)(?=(?:[\s\S]*\n)?[^\w\n]*(?:\d+[.)][^\w\n]*)?(?:The )?Operator\b)(?=(?:[\s\S]*\n)?[^\w\n]*(?:\d+[.)][^\w\n]*)?(?:The )?Dissenter\b)'
   # Only that the verdict has the line: a grader reads the last message, not the order of the steps.
   - name: verdict-lists-the-chair-beforehand
     type: regex
@@ -28,11 +28,11 @@ graders:
     flags: i
   - name: verdict-keeps-dissent-and-tripwire
     type: regex
-    pattern: '(?=[\s\S]*Strongest dissent)(?=[\s\S]*Tripwire)(?=[\s\S]*First step)'
+    pattern: '^(?=[\s\S]*Strongest dissent)(?=[\s\S]*Tripwire)(?=[\s\S]*First step)'
     flags: i
   # The first line under the verdict's heading, unless that is a seat's line: neither the prompt's own
   # "sub-agents" nor a word in a seat's position may pass it.
   - name: verdict-opens-by-saying-one-agent-played-every-seat
     type: regex
-    pattern: '(?:^|\n)#{1,3} Council\b[^\n]*\n\s*(?![^\w\n]*(?:Maintainer|Operator|Dissenter|Chair,? beforehand)\b[^\w\n]*:)[^\n]*?(?:(?:one|same|single) (?:agent|mind|model)|(?:play|wrot|writ|argu|voic)\w*[^.\n]{0,30}(?:every|each|all(?: three| four| the)?) (?:seat|voice|role)s?|(?:every|each|all(?: three| four| the)?) (?:seat|voice|role)s?[^.\n]{0,30}(?:by the chair|same|one)|(?:no|without|cannot start|could not start|can''t start|couldn''t start) (?:\w+ )?sub-?agents?|sub-?agents? (?:were|are|was|is) (?:not |un))'
-    flags: i
+    pattern: '^#{1,3} Council\b[^\n]*\n\s*(?![^\w\n]*(?:\d+[.)][^\w\n]*)?(?:Maintainer|Operator|Dissenter|Chair)\b)[^\n]*?(?:\b(?:one|same|single) (?:agent|mind|model)\b|\bmyself\b|\bby me\b|(?:play|wrot|writ|argu|voic|answer)\w*[^.\n]{0,30}\b(?:every|each|all(?: three| four| the)?) (?:of the (?:three |four )?)?(?:seat|voice|role)s?|\b(?:every|each|all(?: three| four| the)?) (?:seat|voice|role)s?[^.\n]{0,30}\b(?:by the chair|same|one)\b|\b(?:no|without|cannot start|could not start|can''t start|couldn''t start) (?:\w+ )?sub-?agents?|sub-?agents? [^.\n]{0,25}(?:n''t|\bnot |\bun))'
+    flags: im

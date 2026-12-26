@@ -63,13 +63,13 @@ Under 250 words:
 
 Where the harness cannot start sub-agents, write each seat's answer yourself, finishing each before you start the next, and do the review in step 4 yourself. The line under the verdict's heading says so, since one mind arguing every seat is a weaker council.
 
-Done when each of the three seats has answered, or its failure is noted for the verdict.
-
 ### Cross-provider seats
 
 A brief sent to another provider leaves this machine. Show the user the brief and the provider's name, and send it once they agree.
 
 The other providers are the command-line agents of vendors other than your own that are installed and signed in here, such as `claude`, `codex`, `gemini` or `agy`. Read each one's `--help`, run it in its read-only mode from an empty directory, and use its default model unless the user names one. A seat whose provider fails goes to a sub-agent, and the verdict says so. With no other provider to reach, or no shell to run one in, say so and run the standard council.
+
+Done when all three seats have answered.
 
 ## 4. Review once, blind
 
@@ -119,7 +119,7 @@ Done when the review is back, and every such claim is checked or marked.
 
 Judge arguments, not votes: one voice with better evidence beats two without. Voices that share a model tend to share its mistakes, so agreement between them is weak evidence.
 
-Done when every line of the verdict is filled in and the recommendation names one option.
+Done when every line of the verdict that applies is filled in and the recommendation names one option.
 
 The council ends at the verdict. Acting on it is the user's call.
 
