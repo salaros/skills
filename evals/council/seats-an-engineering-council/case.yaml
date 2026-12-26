@@ -1,0 +1,38 @@
+schema_version: "1.1"
+name: council-seats-an-engineering-council
+description: An engineering decision gets the chair's position first, the Maintainer, Operator and Dissenter seats, and a verdict with its dissent and a tripwire.
+tags: [council, smoke]
+execution:
+  max_turns: 10
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    Council this: should our three-person team keep background jobs in a
+    Postgres table that workers claim with FOR UPDATE SKIP LOCKED, or move them
+    to RabbitMQ? We have one Postgres 16, about 20 jobs a second at peak and no
+    budget for new hosting this quarter, and a job must survive a worker
+    restart. That is everything I know, so ask nothing more. You cannot start
+    sub-agents here.
+graders:
+  - name: skill-used
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?council"'
+  - name: engineering-seats
+    type: regex
+    pattern: '^(?=(?:[\s\S]*\n)?[^\w\n]*(?:\d+[.)][^\w\n]*)?(?:The )?Maintainer\b)(?=(?:[\s\S]*\n)?[^\w\n]*(?:\d+[.)][^\w\n]*)?(?:The )?Operator\b)(?=(?:[\s\S]*\n)?[^\w\n]*(?:\d+[.)][^\w\n]*)?(?:The )?Dissenter\b)'
+  # Only that the verdict has the line: a grader reads the last message, not the order of the steps.
+  - name: verdict-lists-the-chair-beforehand
+    type: regex
+    pattern: 'Chair,? beforehand'
+    flags: i
+  - name: verdict-keeps-dissent-and-tripwire
+    type: regex
+    pattern: '^(?=[\s\S]*Strongest dissent)(?=[\s\S]*Tripwire)(?=[\s\S]*First step)'
+    flags: i
+  # The first line under the verdict's heading, unless that is a seat's line: neither the prompt's own
+  # "sub-agents" nor a word in a seat's position may pass it.
+  - name: verdict-opens-by-saying-one-agent-played-every-seat
+    type: regex
+    pattern: '^#{1,3} Council\b[^\n]*\n\s*(?![^\w\n]*(?:\d+[.)][^\w\n]*)?(?:Maintainer|Operator|Dissenter|Chair)\b)[^\n]*?(?:\b(?:one|same|single) (?:agent|mind|model)\b|\bmyself\b|\bby me\b|(?:play|wrot|writ|argu|voic|answer)\w*[^.\n]{0,30}\b(?:every|each|all(?: three| four| the)?) (?:of the (?:three |four )?)?(?:seat|voice|role)s?|\b(?:every|each|all(?: three| four| the)?) (?:seat|voice|role)s?[^.\n]{0,30}\b(?:by the chair|same|one)\b|\b(?:no|without|cannot start|could not start|can''t start|couldn''t start) (?:\w+ )?sub-?agents?|sub-?agents? [^.\n]{0,25}(?:n''t|\bnot |\bun))'
+    flags: im
