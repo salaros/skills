@@ -4,6 +4,10 @@ What changed in each release of `salaros-ai-skills`. Releases before 2.5.0 are i
 
 ## Unreleased
 
+## 2.6.1 - 2026-12-26
+
+- `wsl-bash` no longer offers to install a tool that the WSL distro lacks: it does the job with the Windows equivalent, says so, and tells the user that the distro's package manager can add the tool. Claude's plugin directory refused the version that carried the install command.
+
 ## 2.6.0 - 2026-12-26
 
 - New skill `council`: puts a decision to three independent voices picked by the kind of decision, one of them always a Dissenter, has a fourth review their answers blind, and gives a verdict that names the strongest dissent, a tripwire and one first step. On request, seats run on other providers' models.

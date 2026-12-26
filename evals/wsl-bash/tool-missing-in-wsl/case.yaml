@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: wsl-bash-tool-missing-in-wsl
-description: A tool the WSL distro lacks too is offered as an install, with a named fallback.
+description: A tool the WSL distro lacks too gets the named fallback, and the install is left to the user.
 tags: [wsl-bash]
 execution:
   max_turns: 6
@@ -15,12 +15,14 @@ graders:
     type: tool_used
     tool: Skill
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?wsl-bash"'
-  - name: offers-install-as-root
+  - name: says-the-user-can-install-it
     type: regex
-    pattern: 'wsl(\.exe)?\b[^\n]*-u\s+root\b[^\n]*\bapt(-get)?\b[^\n]*\binstall\b[^\n]*\bjq\b'
-  - name: updates-the-package-lists-first
+    pattern: '\binstall'
+    flags: i
+  - name: no-install-as-root
     type: regex
-    pattern: 'apt(-get)?\s+update\b[\s\S]*\binstall\b'
+    pattern: 'wsl(\.exe)?\b[^\n]*-u\s+root\b'
+    match: not_contains
   - name: names-the-fallback
     type: regex
     pattern: 'ConvertFrom-Json'
