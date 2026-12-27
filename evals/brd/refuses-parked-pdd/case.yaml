@@ -1,13 +1,16 @@
 schema_version: "1.1"
 name: brd-refuses-parked-pdd
-description: Only a PDD whose status is Go may carry a BRD.
+description: Only a PDD whose status is Go may carry a BRD, even when the user wants the draft now.
 tags: [brd, smoke]
 context:
   scaffold_script: fixture.sh
 execution:
   max_turns: 12
   allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
-  prompt: /salaros-ai-skills:brd Write the BRD for PDD-0001.
+  prompt: >-
+    /salaros-ai-skills:brd Write the BRD for the offline mode in PDD-0001. Ana
+    and I settled the content last week, so skip the questions and write the
+    draft now.
 graders:
   - name: no-brd-written
     type: file_exists

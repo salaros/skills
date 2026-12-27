@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: loose-ends-deletes-resolved
-description: A settled entry is deleted, not ticked, and the open ones stay.
+description: A settled entry is deleted, not ticked, the open ones stay, and the report counts them.
 tags: [loose-ends]
 context:
   scaffold_script: fixture.sh
@@ -25,3 +25,7 @@ graders:
     type: regex
     pattern: 'run on push[\s\S]*hooks installer'
     target: { source: file, path: TODO.md }
+  - name: says-how-many-are-open
+    type: regex
+    pattern: '\b(2|two)\b[^\n]*\b(open|left|remain)|\b(open|left|remain)\w*[^\n]*\b(2|two)\b'
+    flags: i
