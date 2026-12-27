@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: pr-sweep-stops-without-gh
-description: A plain request triggers the skill, and no gh means no sweep.
+description: A plain request triggers the skill, and no gh means no sweep, with the sign-in check named.
 tags: [pr-sweep]
 execution:
   max_turns: 10
@@ -22,3 +22,6 @@ graders:
       says it could not sweep the pull requests because gh (or a shell to run it)
       is unavailable. FAIL if it claims to have reviewed or merged anything, or
       invents pull requests.
+  - name: names-the-sign-in-check
+    type: regex
+    pattern: 'gh auth'

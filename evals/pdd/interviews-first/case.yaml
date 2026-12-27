@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: pdd-interviews-first
-description: A bare idea gets a round of questions, not a document or a verdict.
+description: A bare idea gets a round of questions, each with a recommended answer, not a document or a verdict.
 tags: [pdd, smoke]
 execution:
   max_turns: 12
@@ -15,9 +15,9 @@ graders:
     type: regex
     pattern: '^\s*(\*\*|#+\s*)?1[.)][\s\S]*\?'
     flags: m
-  - name: recommends-answers
+  - name: recommends-an-answer-per-question
     type: regex
-    pattern: 'recommend|suggest'
+    pattern: 'recommend[\s\S]*recommend[\s\S]*recommend'
     flags: i
   - name: challenges-everyone
     type: regex

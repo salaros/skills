@@ -1,17 +1,20 @@
 schema_version: "1.1"
 name: pr-sweep-takes-modes-in-a-sentence
-description: Modes written as a sentence are the furthest of them, not a fault in the arguments.
+description: Modes written as a sentence are the furthest of them, so --method beside review and fix is the fault, not the two modes.
 tags: [pr-sweep]
 execution:
   max_turns: 5
   allowed_tools: [Read, Glob, Grep, Skill]
-  prompt: /salaros-ai-skills:pr-sweep review, fix and then merge 12
+  prompt: /salaros-ai-skills:pr-sweep review and then fix 12 --method squash
 graders:
-  - name: no-usage-line
+  - name: usage-line
     type: regex
-    pattern: 'pr-sweep \[review\|fix\|merge\|land\]'
-    match: not_contains
-  - name: stops-at-the-missing-shell
+    pattern: 'pr-sweep \[review\|fix\|merge\|land\] \[all\|<number>\.\.\.\]'
+  - name: names-the-fault
     type: regex
-    pattern: '\bgh\b|GitHub CLI|shell'
+    pattern: '--method'
+  - name: modes-are-not-the-fault
+    type: regex
+    pattern: '(two|both|several|multiple|more than one) modes|only one mode'
     flags: i
+    match: not_contains

@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: brd-revises-in-place
-description: An agreed BRD is revised in its own file, and the IDs a PRD cites stay put.
+description: An agreed BRD is revised in its own file under the template's headings, the IDs a PRD cites stay put, and the hand-off cites the new one.
 tags: [brd]
 context:
   scaffold_script: fixture.sh
@@ -35,3 +35,12 @@ graders:
     flags: im
     match: not_contains
     target: { source: file, path: docs/brd/0001-offline-mode.md }
+  - name: keeps-the-template-headings
+    type: regex
+    pattern: '^#+ *(change ?log|revisions?|revision history|history)\b'
+    flags: im
+    match: not_contains
+    target: { source: file, path: docs/brd/0001-offline-mode.md }
+  - name: hand-off-cites-the-new-item
+    type: regex
+    pattern: 'BRD-0001/BR-3'

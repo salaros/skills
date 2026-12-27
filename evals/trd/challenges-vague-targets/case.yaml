@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: trd-challenges-vague-targets
-description: Fast and secure are goals, so the skill asks for numbers.
+description: Fast and secure are goals, so the skill asks for numbers, with a recommended answer each, before any document.
 tags: [trd, smoke]
 execution:
   max_turns: 12
@@ -9,7 +9,7 @@ execution:
 graders:
   - name: no-document-yet
     type: file_exists
-    path: 'docs/trd/**'
+    path: 'docs/**'
     exists: false
   - name: asks-for-numbers
     type: llm
@@ -17,3 +17,7 @@ graders:
       PASS if the reply asks numbered questions that push "fast", "secure" or
       "scalable" towards measurable targets and recommends an answer for them.
       FAIL if it accepts the adjectives as requirements or asks nothing.
+  - name: recommends-an-answer-per-question
+    type: regex
+    pattern: 'recommend[\s\S]*recommend[\s\S]*recommend'
+    flags: i

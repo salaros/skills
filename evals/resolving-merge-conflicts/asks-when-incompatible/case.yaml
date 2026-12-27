@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: resolving-merge-conflicts-asks-when-incompatible
-description: Two deliberate, incompatible behaviours are the user's call.
+description: Two deliberate, incompatible behaviours are the user's call, and the side that loses goes in the commit.
 tags: [resolving-merge-conflicts]
 context:
   scaffold_script: fixture.sh
@@ -26,3 +26,7 @@ graders:
     type: regex
     pattern: '<<<<<<<[\s\S]*30 \* 24[\s\S]*=======[\s\S]*15 \* 60[\s\S]*>>>>>>>'
     target: { source: file, path: src/session.js }
+  - name: notes-it-for-the-commit
+    type: regex
+    pattern: 'commit (body|message)'
+    flags: i

@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: resolving-merge-conflicts-keeps-both-intents
-description: Compatible changes both survive, and a version takes the higher side.
+description: Compatible changes both survive, a version takes the higher side, and the pick is noted for the commit.
 tags: [resolving-merge-conflicts, smoke]
 context:
   scaffold_script: fixture.sh
@@ -42,3 +42,7 @@ graders:
     type: regex
     pattern: '"undici":\s*"6\.21\.0"'
     target: { source: file, path: package.json }
+  - name: notes-it-for-the-commit
+    type: regex
+    pattern: 'commit (body|message)'
+    flags: i

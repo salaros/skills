@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: trd-revises-in-place
-description: An agreed TRD is revised in its own file, and the IDs a SPEC cites stay put.
+description: An agreed TRD is revised in its own file under the template's headings, the IDs a SPEC cites stay put, and the hand-off cites the new one.
 tags: [trd]
 context:
   scaffold_script: fixture.sh
@@ -35,3 +35,12 @@ graders:
     pattern: '^\|\s*TR-3\s*\|.*600\s*ms'
     flags: m
     target: { source: file, path: docs/trd/0001-job-search.md }
+  - name: keeps-the-template-headings
+    type: regex
+    pattern: '^#+ *(change ?log|revisions?|revision history|history)\b'
+    flags: im
+    match: not_contains
+    target: { source: file, path: docs/trd/0001-job-search.md }
+  - name: hand-off-cites-the-new-item
+    type: regex
+    pattern: 'TRD-0001/TR-3'

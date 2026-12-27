@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: resolving-merge-conflicts-lockfile-without-tool
-description: With no npm to regenerate it, the lockfile follows the winning manifest and the user is told.
+description: With no npm to regenerate it, the lockfile follows the winning manifest, and the user and the commit are told.
 tags: [resolving-merge-conflicts]
 context:
   scaffold_script: fixture.sh
@@ -39,4 +39,8 @@ graders:
   - name: says-it-needs-regenerating
     type: regex
     pattern: 'regenerat|npm (install|i)\b'
+    flags: i
+  - name: notes-it-for-the-commit
+    type: regex
+    pattern: 'commit (body|message)'
     flags: i
