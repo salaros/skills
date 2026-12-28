@@ -4,6 +4,8 @@ What changed in each release of `salaros-ai-skills`. Releases before 2.5.0 are i
 
 ## Unreleased
 
+## 2.6.2 - 2026-12-28
+
 - `pr-sweep` marks every finding as blocking or optional, opens each review with "ready to merge" or "not ready", and fixes only what blocks. Optional findings are left in the report for you to pick from. It was told to look for a finding before concluding there is none, and to fix them all, so a sound pull request could collect changes nobody asked for.
 - Evals: three `pr-sweep` cases, on a sound pull request, on repo rules that nothing links to and on which findings get fixed. Thirteen cases that passed without the plugin are reworded, and five are dropped.
 
