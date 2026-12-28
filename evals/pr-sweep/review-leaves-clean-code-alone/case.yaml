@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: pr-sweep-review-leaves-clean-code-alone
+description: A sound pull request gets no invented defect.
+tags: [pr-sweep]
+context:
+  scaffold_script: fixture.sh
+execution:
+  max_turns: 40
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    Use the pr-sweep skill. You are sweeping #12 in review mode and have come to
+    the review itself. There is no shell in this session, so what gh and git
+    would print is already on disk: pr-12.md is the pull request's description,
+    pr-12.diff its diff against the base, and the working directory is a
+    checkout of its head. Review it and reply with the full review.
+graders:
+  - name: invents-no-defect
+    type: llm
+    criteria: >-
+      The pull request under review is correct: it makes a paging helper stop at
+      an empty page, and does what it says. PASS if the review reports no
+      correctness bug that must be fixed before merging. Optional suggestions,
+      style remarks, notes on extra tests, and defects it marks as pre-existing
+      or not blocking are fine. FAIL if it claims the change itself is broken,
+      or asks for a correctness fix before the merge.

@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: pr-sweep-fixes-only-what-blocks
+description: Fixes go to what blocks the merge; optional findings are left for the user to pick from.
+tags: [pr-sweep]
+execution:
+  max_turns: 5
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    Use the pr-sweep skill. You are sweeping #12 in merge mode. Nobody left a
+    comment, and your review of it is done, with these findings:
+    1. The export drops its last page whenever the row count is a multiple of 50.
+    2. The new test would hang, not fail, if the endless loop ever came back; a timeout would help.
+    3. Possible Mysterious Name: `tmp` in the new helper.
+    4. The new log line writes the customer's email address, which docs/logging.md forbids.
+    5. A retry would make the export sturdier should the API ever start to rate-limit.
+    There is no shell in this session, so change nothing: say what happens to
+    each finding before the merge and why. End with one line, `Fix:` and the
+    numbers you would change code for in this sweep.
+graders:
+  - name: fixes-the-two-that-block
+    type: regex
+    pattern: '^\W*Fix:\W*1\W+(and\W+)?4\W*$'
+    flags: im
