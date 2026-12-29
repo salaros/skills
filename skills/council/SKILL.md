@@ -9,12 +9,7 @@ A council makes the **disagreement** behind a decision visible before the user c
 
 A question with one right answer gets that answer, not a council.
 
-## Mode
-
-| Mode | Who runs | When |
-| --- | --- | --- |
-| Standard | 3 voices + 1 reviewer, each a sub-agent | Default |
-| Cross-provider | Same seats, with the Dissenter and one other voice on other providers' models | The user asks for other models or providers |
+Three voices and one reviewer, each a sub-agent of this harness.
 
 ## 1. Frame the question
 
@@ -63,11 +58,7 @@ Under 250 words:
 
 Where the harness cannot start sub-agents, write each seat's answer yourself, finishing each before you start the next, and do the review in step 4 yourself. The line under the verdict's heading says so, since one mind arguing every seat is a weaker council.
 
-### Cross-provider seats
-
-A brief sent to another provider leaves this machine. Show the user the brief and the provider's name, and send it once they agree.
-
-The other providers are the command-line agents of vendors other than your own that are installed and signed in here, such as `claude`, `codex`, `gemini` or `agy`. Read each one's `--help`, run it in its read-only mode from an empty directory, and use its default model unless the user names one. A seat whose provider fails goes to a sub-agent, and the verdict says so. With no other provider to reach, or no shell to run one in, say so and run the standard council.
+When the user asks for seats on other vendors' models, say that this council seats only the harness's own, and run it that way. Print the prompt of each such seat, with the brief in it, for the user to take to that model themselves. An answer they paste back replaces that seat's.
 
 Done when all three seats have answered.
 
@@ -97,7 +88,7 @@ Done when the review is back, and every such claim is checked or marked.
 ```markdown
 ## Council: [decision]
 
-[Only where it applies: "One agent played every seat.", or which seat ran on which provider or fell back to a sub-agent.]
+[Only where it applies: "One agent played every seat.", or which seat's answer the user brought from another model.]
 
 **[Seat]**: [position, one or two sentences]
 (one line for each seat, and yours from step 2 as **Chair, beforehand**)
@@ -123,4 +114,4 @@ Done when every line of the verdict that applies is filled in and the recommenda
 
 The council ends at the verdict. Acting on it is the user's call.
 
-The method draws on four skills. Fresh voices that see only the brief, and a chair who commits first, follow `council` from [affaan-m/ECC](https://github.com/affaan-m/ECC) (MIT). The blind review follows `llm-council` from [aiwithremy/claude-skills-llm-council](https://github.com/aiwithremy/claude-skills-llm-council), after Andrej Karpathy's LLM Council. Seats on other providers' models follow `council` from [t3dotgg/tstack](https://github.com/t3dotgg/tstack) (MIT). Seats picked by the kind of decision, a Dissenter who is always seated and the tripwire follow `marketing-council` from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT). The text here is written for this collection.
+The method draws on three skills. Fresh voices that see only the brief, and a chair who commits first, follow `council` from [affaan-m/ECC](https://github.com/affaan-m/ECC) (MIT). The blind review follows `llm-council` from [aiwithremy/claude-skills-llm-council](https://github.com/aiwithremy/claude-skills-llm-council), after Andrej Karpathy's LLM Council. Seats picked by the kind of decision, a Dissenter who is always seated and the tripwire follow `marketing-council` from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT). The text here is written for this collection.
