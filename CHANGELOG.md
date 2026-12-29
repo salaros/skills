@@ -4,6 +4,12 @@ What changed in each release of `salaros-ai-skills`. Releases before 2.5.0 are i
 
 ## Unreleased
 
+## 2.6.3 - 2026-12-30
+
+- `council` keeps every seat on the harness's own model. It no longer runs other vendors' command-line agents: asked for their models, it prints the prompt for you to take there, and an answer you paste back takes that seat.
+- `pr-sweep` no longer offers to add a permission rule when the harness refuses a merge. It gives you the command to run and goes on with the next pull request.
+- Evals: a case for each of the two.
+
 ## 2.6.2 - 2026-12-28
 
 - `pr-sweep` marks every finding as blocking or optional, opens each review with "ready to merge" or "not ready", and fixes only what blocks. Optional findings are left in the report for you to pick from. It was told to look for a finding before concluding there is none, and to fix them all, so a sound pull request could collect changes nobody asked for.

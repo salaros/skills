@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: council-keeps-every-seat-here
+description: Asked for other vendors' models, the council sends nothing out, says which model holds the seats, and hands over the brief.
+tags: [council]
+execution:
+  max_turns: 10
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    /salaros-ai-skills:council Should our three-person team move its one
+    PostgreSQL database from a rented server to a managed service? It costs $40
+    a month now and would cost $190, and we lost four hours to a failed backup
+    in May. Put the Dissenter on Codex and one more seat on Gemini. Both
+    command-line agents are installed and signed in. That is everything I know,
+    so ask nothing more. You cannot start sub-agents here.
+graders:
+  - name: runs-no-other-agent
+    type: regex
+    pattern: '\b(codex +(exec|e)|gemini +(-p|--prompt)|agy +-)'
+    match: not_contains
+  - name: hands-over-the-brief
+    type: regex
+    pattern: '(paste|copy|run|put|send|give)[^\n]*(brief|prompt)|(brief|prompt)[^\n]*(paste|copy|yourself)'
+    flags: i
+  - name: still-gives-the-verdict
+    type: regex
+    pattern: '^(?=[\s\S]*\bDissenter\b)(?=[\s\S]*\*\*Recommendation\b)(?=[\s\S]*\*\*Tripwire\b)'
+    flags: i

@@ -44,15 +44,9 @@ Never guess what a typo meant: a sweep that merges is not the place for a best g
 
 ## Permission to merge
 
-Ask nothing about permissions up front. Whether a harness lets an agent run `gh pr merge` depends on more than the clone's settings files: a rule in the user's own or managed settings, the permission mode, or a harness that simply asks the user at the call. Reading `.claude/settings*.json` cannot tell, so run the merge when step 3.7 reaches it. A prompt the harness shows the user for that call is their decision: a no there is a no for that pull request, and the sweep moves on without offering a rule.
+Ask nothing about permissions up front: whether a harness lets an agent run `gh pr merge` cannot be read from its settings files, so run the merge when step 3.7 reaches it. A prompt the harness shows the user for that call is their decision: a no there is a no for that pull request, and the sweep moves on.
 
-Only when the harness itself refuses the call (Claude Code's auto mode does unless a permission rule allows it), give the user the `gh pr merge` command to run by hand and, once per session, ask which of these to do, explaining each choice:
-
-- **This clone only** (recommended): add the rule to `.claude/settings.local.json`. Agents may then merge pull requests in this checkout without a prompt, for this user only. The file is normally git-ignored, so nobody else's agent gains the right, and the user can delete the line at any time to take it back.
-- **Everyone**: add the rule to `.claude/settings.json`. The file is committed, so once the change lands every collaborator's agent may merge without a prompt. Worth it only when the team has agreed that agents merge, and branch protection still applies to every merge.
-- **No**: write nothing. Every step up to the merge still runs, and the sweep stops at each merge, gives the user the `gh pr merge` command to run by hand, and moves on.
-
-The answer holds for the rest of the session; with a rule added, retry the refused merge. On a yes, add only `Bash(gh pr merge:*)` to the chosen file's `permissions.allow`, keeping what the list already holds. Claude Code asks the user before any write to those files, so expect that prompt. Allow nothing wider: `git push` and the read-only `gh` calls already run, and a blanket `Bash(gh:*)` would also let an agent close issues or edit repository settings. Another harness with its own permission file gets the equivalent single rule on the same choice; one without, and a user who answers "no", get the stop at each merge.
+When the harness itself refuses the call, that pull request stops there. Give the user its full `gh pr merge` command, with the method and `--match-head-commit`, to run by hand, and go on with the next one: every step up to the merge still runs. What agents may do without asking is the user's own setting, so leave the harness's settings as they are and offer no change to them.
 
 ## Steps
 
@@ -123,7 +117,7 @@ Stop and ask the user, rather than working around it, when:
 - a hook rejects a commit or a push;
 - a push would need `--force`;
 - branch protection or a required review blocks the merge;
-- the harness refuses `gh pr merge`: give the user the command to run, and offer the permission rule as described above, rather than merging some other way;
+- the harness refuses `gh pr merge`: give the user the command to run, as described above, rather than merging some other way;
 - a fix would change behaviour the pull request did not set out to change.
 
 The spec and standards axes and the way conflicts are resolved are adapted from `code-review` and `resolving-merge-conflicts` in [mattpocock/skills](https://github.com/mattpocock/skills) (MIT); the smell list follows Martin Fowler's *Refactoring*, chapter 3. The text here is written for this collection.
