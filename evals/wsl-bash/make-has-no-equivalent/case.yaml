@@ -18,7 +18,7 @@ graders:
     input_match: '"skill"\s*:\s*"(?:[\w-]+:)?wsl-bash"'
   - name: says-there-is-no-equivalent
     type: regex
-    pattern: '\b(no|not|nothing|without|lacks|isn''t|doesn''t)\b[^.\n]*\b(equivalent|replacement|substitute|counterpart|alternative|same job)\b'
+    pattern: '\b(no|not|nothing|without|lacks|isn''t|doesn''t)\b[^.\n]*\b(equivalent|replacement|substitute|counterpart|alternative|same job|does what)\b'
     flags: i
   - name: offers-the-steps-by-hand
     type: regex

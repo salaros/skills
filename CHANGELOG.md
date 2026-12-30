@@ -4,6 +4,10 @@ What changed in each release of `salaros-ai-skills`. Releases before 2.5.0 are i
 
 ## Unreleased
 
+- `wsl-bash` runs a longer script from its own folder with `wsl.exe --cd`, from every shell. The old form nested one Bash call in another, which Claude's plugin directory can read as a command that downloads code and runs it. The `curl` row of its Tools table, which reads the same way, is now a sentence.
+- `wsl-bash` says in its description that it also covers a one-liner the user only asks to see.
+- Evals: a `wsl-bash` case for running a script file.
+
 ## 2.6.3 - 2026-12-30
 
 - `council` keeps every seat on the harness's own model. It no longer runs other vendors' command-line agents: asked for their models, it prints the prompt for you to take there, and an answer you paste back takes that seat.
