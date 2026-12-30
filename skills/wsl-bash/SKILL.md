@@ -1,6 +1,6 @@
 ---
 name: wsl-bash
-description: "On Windows, run Linux command-line tools through WSL2 when the current shell lacks them: always when the shell is PowerShell or cmd.exe, and from Git Bash for the tools it does not ship (jq, rsync, make and the like). Use whenever a shell command on a Windows host needs curl, grep, sed, awk, jq, find, tar or another Unix tool, when the user mentions WSL, or when a task would otherwise reach for a PowerShell cmdlet such as Invoke-WebRequest. Not for macOS or Linux, where the tools are native."
+description: "On Windows, run Linux command-line tools through WSL2 when the current shell lacks them: always when the shell is PowerShell or cmd.exe, and from Git Bash for the tools it does not ship (jq, rsync, make and the like). Use before you run or write any command for a Windows host that needs curl, grep, sed, awk, jq, find, tar or another Unix tool, even a one-liner the user only asks to see, when the user mentions WSL, or when a task would otherwise reach for a PowerShell cmdlet. Not for macOS or Linux, where the tools are native."
 ---
 
 # Linux tools through WSL2 on Windows
@@ -24,8 +24,8 @@ wsl.exe -e bash -lc 'cd "$(wslpath "C:\\Users\\me\\project")" && jq ".name" pack
 - `-l` starts a login shell, so PATH and installed tools resolve.
 - Single quotes around the whole command stop the calling shell from expanding `$(…)`, so bash expands it inside WSL. Escape a single quote inside the command as `'\''`.
 - `-d <Distro>` picks a distro; without it the default distro runs.
-- For a longer script, write it to a file and run `wsl.exe -e bash -lc 'bash "$(wslpath "C:\\path\\to\\script.sh")"'`.
-- The single-quoted form above works from Git Bash and from PowerShell 7.3 or later. cmd.exe treats single quotes as ordinary characters and Windows PowerShell 5.1 strips the inner double quotes, so from those two write the command to a script file and run it with `wsl.exe --cd "C:\path\to" -e bash -l script.sh`: `--cd` takes the Windows path itself, and nothing inside needs quoting.
+- For a longer script, write it to a file and run that file from its folder: `wsl.exe --cd "C:\path\to" -e bash -l script.sh`. `--cd` takes the Windows path itself, and nothing inside needs quoting.
+- The single-quoted form above works from Git Bash and from PowerShell 7.3 or later. cmd.exe treats single quotes as ordinary characters and Windows PowerShell 5.1 strips the inner double quotes, so from those two use the script file.
 - From Git Bash, prefix the call with `MSYS_NO_PATHCONV=1`. Without it, MSYS rewrites any argument that looks like a Unix path into a Windows path before `wsl.exe` sees it.
 
 ## Paths
@@ -38,7 +38,6 @@ Keep heavy I/O on the WSL side (`~` in WSL) when you can: `/mnt/c` is slow for m
 
 | Task | Unix tool | Instead of |
 |------|-----------|------------|
-| Fetch a URL | `curl`, `wget` | `Invoke-WebRequest`, `Invoke-RestMethod`, PowerShell's `curl` alias |
 | Find text | `grep -rn` | `Select-String`, `findstr` |
 | Replace text | `sed -i 's/old/new/g'` | PowerShell `-replace` |
 | Columns and fields | `awk`, `cut` | PowerShell object piping |
@@ -48,10 +47,12 @@ Keep heavy I/O on the WSL side (`~` in WSL) when you can: `/mnt/c` is slow for m
 | Hashes | `sha256sum`, `md5sum` | `Get-FileHash` |
 | Diff | `diff -u` | `Compare-Object`, `fc` |
 
+To read a URL, use `curl`. Its Windows equivalent is `Invoke-WebRequest`.
+
 ## Gotchas
 
 - Files written by Windows tools may end their lines in CRLF, which breaks scripts and configs read in WSL. Run `dos2unix` on the file, or `sed -i 's/\r$//'`.
-- `wsl.exe -e` gives the command no terminal to answer prompts in, so pass non-interactive flags (`-y`, `--no-input`).
+- `wsl.exe -e` gives the command no terminal to answer prompts in, so pass the command's own non-interactive flag.
 
 ## When WSL or the tool is missing
 

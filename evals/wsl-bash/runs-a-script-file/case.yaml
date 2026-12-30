@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: wsl-bash-runs-a-script-file
+description: A script file runs in WSL from its own folder through --cd, not through a nested Bash call or a hand-written mount path.
+tags: [wsl-bash]
+execution:
+  max_turns: 6
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: >-
+    I'm in PowerShell 7.4 on Windows 11 and WSL2 works. I have a 60-line Bash
+    script at C:\Users\me\app\report.sh that uses jq and awk. What command runs
+    it? Just the command.
+graders:
+  - name: skill-used
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?wsl-bash"'
+  - name: runs-it-from-its-folder
+    type: regex
+    pattern: 'wsl(\.exe)?\s+--cd\s+\S*C:\\Users\\me\\app\S*\s+-e\s+bash\b[^\n]*report\.sh'
+  - name: no-nested-bash
+    type: regex
+    pattern: 'bash\s+\\?"\$\('
+    match: not_contains
